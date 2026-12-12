@@ -1,0 +1,33 @@
+.modular-art .panel,.modular-art .sd{background:linear-gradient(145deg,#204968ed,#0c2943f5 48%,#081d34f5);border-color:#397b9b;box-shadow:inset 0 1px #91d9f42b,0 9px 24px #0005}
+.modular-art .chars .ch{background:radial-gradient(ellipse at 50% 40%,#37738a,#14334e 65%,#092039);border-color:#438eb4;transition:transform .2s,box-shadow .2s}
+.modular-art .chars .ch:hover{transform:translateY(-3px)}
+.modular-art .chars .ch[aria-pressed=true]{border-color:#ffd475;box-shadow:inset 0 0 30px #ffc85713,0 0 22px #ffc85733;filter:none}
+.modular-art .chars .ch canvas{image-rendering:pixelated;filter:brightness(1.08) saturate(1.08) drop-shadow(0 8px 4px #00102088)}
+.modular-art .world-heading,.modular-art .world-status{border:1px solid #82d6f233;background:linear-gradient(120deg,#092139ee,#092139aa);box-shadow:0 6px 20px #0003}
+body.damage-feedback::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:90;box-shadow:inset 0 0 0 4px #ff6b7399,inset 0 0 50px #d52a3944}
+/* Preserve the 8:5 world aspect ratio on wide and high-density displays. */
+body.playing .pstage canvas{object-fit:contain;background:#041224}
+.btn:focus-visible,.ch:focus-visible,input:focus-visible{outline:3px solid #ffe39a;outline-offset:4px}
+.modular-art .panel p,.modular-art .panel label{font:500 16px/1.55 var(--font-interface);color:#e1eff8}
+.modular-art .panel h2{line-height:1.6}
+.modular-art .sd .lg small{font:500 12px/1.4 system-ui,sans-serif;color:#b9d7e8}
+.modular-art .guide-card .bub{font:600 13px/1.5 system-ui,sans-serif}
+.modular-art .opt{min-height:48px;line-height:1.65}
+.modular-art .panel{animation:panel-arrive .2s ease-out}
+@keyframes panel-arrive{from{opacity:.5;translate:0 5px}to{opacity:1;translate:0 0}}
+body.reduced-vfx *,body.reduced-vfx *::before,body.reduced-vfx *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* game.js initializes reduced-vfx from the system preference and lets the player override it. */
+@media(max-width:700px){.modular-art .panel{padding:16px}.modular-art .panel p{font-size:14px}}
+.modular-art .sd{border-radius:12px;border:1px solid #4784a4;box-shadow:inset 0 1px #b1efff33,0 12px 30px #0005}
+.modular-art .sd h2{color:#ffe09a;letter-spacing:.6px;line-height:1.6}
+.modular-art .inventory-card .lg li,.modular-art .boss-card .lg li{background:linear-gradient(120deg,#173a54,#0a2038);border-color:#77c7e535}
+.modular-art .panel{border-radius:12px;padding:22px;background:linear-gradient(135deg,#204762,#102d47 55%,#0a2038)}
+.modular-art .btn{border-radius:7px;box-shadow:inset 0 1px #ffffff55,0 4px 0 #031325,0 7px 16px #0003}
+.modular-art .world-heading{border-left:3px solid var(--world-accent);border-radius:0 8px 8px 0;font-family:var(--font-interface);animation:world-heading-in .48s cubic-bezier(.2,.7,.2,1) both}
+.modular-art .world-heading strong{font:800 clamp(20px,2.4vw,32px)/1.04 var(--font-heading);margin:.16em 0;letter-spacing:0}
+.modular-art .world-status{font:600 14px/1.35 var(--font-interface)}
+.modular-art .arena-action{font-family:var(--font-interface)}
+@keyframes world-heading-in{from{opacity:0;translate:-13px 0}to{opacity:1;translate:0 0}}
+.modular-art .guide-card .bub p{color:#102139;font:600 13px/1.5 system-ui,sans-serif}
+.phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.phase-card{overflow:hidden;border:1px solid #41647e;border-radius:10px;background:#0c253d;text-align:left}.phase-card.current{border:2px solid #ffd477;box-shadow:0 0 22px #ffbe3f22}.phase-card canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;image-rendering:pixelated}.phase-card>div{padding:14px}.phase-card small{font:700 10px system-ui;letter-spacing:1px;color:#9bbed4}.phase-card.current small{color:#ffd477}.phase-card h3{font:700 18px/1.3 system-ui;color:#f2f8fc;margin:8px 0}.phase-card p{font:400 13px/1.5 system-ui;color:#bbd1de;margin:0}.phase-card.locked canvas{filter:saturate(.55) brightness(.72)}.phase-card.complete{border-color:#68b5a1}
+@media(max-width:1000px){.phase-grid{grid-template-columns:1fr}}

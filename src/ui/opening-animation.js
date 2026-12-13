@@ -7,14 +7,7 @@
   document.body.append(canvas);
 
   const ctx = canvas.getContext('2d');
-  const heroes = [
-    {index:2, x:146, y:86, height:23, delay:.48},
-    {index:0, x:82, y:87, height:23, delay:0},
-    {index:1, x:98, y:90, height:27, delay:.12},
-    {index:4, x:114, y:92, height:25, delay:.24},
-    {index:3, x:130, y:90, height:25, delay:.36}
-  ];
-  let animation = 0, previous = 0, elapsed = 0, screen, enteredAt = 0;
+  let animation = 0, previous = 0, elapsed = 0, screen;
 
   function render(time) {
     if (!globalThis.SENAC_ART_REPORT) return;
@@ -46,25 +39,7 @@
       ctx.fillStyle = glow;
       ctx.fillRect(entrance - 13, 54, 26, 26);
       ctx.restore();
-      heroes.forEach(({index,x,y,height,delay}) => {
-        const entering = screen === 'opening' && !SET.reduced;
-        const progress = entering ? clamp((time - enteredAt - delay) / 1.12, 0, 1) : 1;
-        const walking = progress < 1;
-        const offset = 29 * (1 - progress) ** 1.35;
-        const width = height * 2 / 3;
-        ctx.save();
-        ctx.translate(x+offset+facadeX-camera-111,y);
-        ctx.fillStyle = '#08121e82';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, width * .42, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        const step = Math.sin(progress * Math.PI * 8);
-        const lift = walking ? Math.abs(step) * .8 : SET.reduced ? 0 : .28 * Math.sin(time * 2 + index);
-        if (walking) { ctx.scale(-1, 1); ctx.rotate(.075 + step * .04); }
-        const frame = walking ? 1 + Math.floor(progress * 16) % 4 : 0;
-        ctx.drawImage(chFrame(CH[index], walking ? 's' : 'f', frame, 0), -width / 2, -height - lift, width, height);
-        ctx.restore();
-      });
+
     }
     const motes = opening && !SET.reduced ? 18 : 0;
     for (let i = 0; i < motes; i++) {
@@ -88,8 +63,7 @@
   }
 
   function sync() {
-    const nextScreen = document.body.dataset.intro;
-    if (nextScreen !== screen) { screen = nextScreen; enteredAt = elapsed; }
+    screen = document.body.dataset.intro;
     canvas.hidden = !screen || screen === 'training';
     const active = !canvas.hidden && !SET.reduced && !document.hidden;
     if (!canvas.hidden) render(SET.reduced ? 0 : elapsed);

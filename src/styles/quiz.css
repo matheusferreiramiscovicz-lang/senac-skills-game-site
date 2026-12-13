@@ -82,9 +82,6 @@
 body.playing #qh:not(:empty) { padding: clamp(.7rem, 3vw, 2rem); }
 @keyframes quiz-in { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 480px) { .quiz-next { width: 100%; } }
-@media (prefers-reduced-motion: reduce) {
-  .quiz-card, .quiz-feedback:not(:empty), .quiz-card .quiz-option { animation: none; transition: none; }
-}
 .reduced-vfx .quiz-card, .reduced-vfx .quiz-feedback:not(:empty), .reduced-vfx .quiz-card .quiz-option { animation: none; transition: none; }
 
 .assessment-intro p { max-width: 65ch; }

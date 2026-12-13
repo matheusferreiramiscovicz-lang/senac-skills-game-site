@@ -157,7 +157,6 @@ body[data-intro="opening"]:not(.reduced-vfx) .opening-actions .primary {
   0%, 24%, 100% { filter: brightness(1); }
   11% { filter: brightness(1.15) drop-shadow(0 0 9px #ffa75965); }
 }
-/* SET.reduced starts from the system preference. */
 body.reduced-vfx .opening-title :is(.title-word, .title-letter) { animation: none; }
 
 .opening-actions {
@@ -477,9 +476,6 @@ body[data-intro="heroes"] .chars .ch.hero-picked[aria-pressed="true"] .hero-port
   body[data-intro="heroes"] .chars .ch[aria-pressed="true"] .hero-portrait { height: clamp(165px, 28svh, 220px); }
 }
 body.reduced-vfx[data-intro="heroes"] .chars .ch .hero-portrait canvas { animation: none; transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  body[data-intro="heroes"] .chars .ch .hero-portrait canvas { animation: none; transition: none; }
-}
 
 .hero-scroll-controls { display:flex; align-items:center; justify-content:center; gap:18px; margin:0 0 4px; }
 body[data-intro="heroes"] .hero-scroll-controls .intro-button { width:48px; min-height:44px; margin:0; padding:8px; font-size:24px; line-height:1; }

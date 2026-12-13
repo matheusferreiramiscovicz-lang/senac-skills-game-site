@@ -80,7 +80,6 @@ input{font:inherit;width:100%;padding:12px;background:var(--ink);color:var(--txt
 .tag{display:inline-block;padding:6px 8px;margin-bottom:10px;color:var(--ink)}.tag.s{background:#ff8cc0}.tag.h{background:#8ad8ff}
 .pad{height:56px;border:0;cursor:pointer;opacity:.5}
 li{margin-bottom:10px}ul{padding-left:18px;margin:0 0 12px}small{font-size:8px}
-@media(prefers-reduced-motion:reduce){.logo,.bn,#app.in{animation:none}}
 .sd{margin:0 0 20px;padding:14px;font-size:8px;line-height:1.8}.sd h2{font-size:10px;margin-bottom:10px}
 .sd canvas{width:72px;height:108px;margin:6px auto;display:block;box-shadow:none;background:none}
 .sd canvas.logo{width:100%;height:auto;margin:0}.sd #shh{width:100px;height:28px}.sd #so{width:96px;height:104px}
@@ -125,7 +124,6 @@ body.playing .dpad{left:28px;bottom:90px;transform:none;opacity:.8;grid-template
 @media (hover:hover) and (pointer:fine){body.playing .dpad{opacity:.22}body.playing .dpad:hover{opacity:1}}
 @media(max-width:600px){.world-heading{left:14px;top:62px;padding:8px 12px}.world-heading strong{font-size:18px}.world-heading small{font-size:8px}.world-mission{left:12px;bottom:12px;max-width:calc(100vw - 24px);font-size:11px;padding:9px 12px}.world-ability{right:14px;bottom:78px;width:132px}body.playing .pinfo{bottom:143px}body.playing .dpad{left:16px;bottom:76px}.panel{padding:18px}}
 @media(max-height:500px){.world-heading{top:51px;padding:5px 12px}.world-heading strong{font-size:16px}.world-heading small{display:none}.world-mission{bottom:10px;font-size:11px;max-width:65vw}.world-ability{bottom:12px}body.playing .dpad{bottom:68px;grid-template-rows:repeat(2,30px);grid-template-columns:repeat(3,34px)}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.ch,.btn{transition:none}}
 /* Raster artwork supplies every game world and the shared interface chrome. */
 #art-loading{position:fixed;inset:0;z-index:100;background:#071425;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;padding:32px;text-align:center;color:#ffe2a0}
 #art-loading strong{font-size:22px;line-height:1.7}#art-loading span{font:15px/1.7 system-ui;color:#c9e4ec}
@@ -208,7 +206,6 @@ body.sprite-art #bgc{filter:brightness(.55) saturate(.95)}
 .boss-card .lg span{font-size:7px;line-height:1.45;color:#fff}.boss-card .lg small{margin-top:4px;color:#8fb8d0;font-size:6px;line-height:1.55}
 .controls-card{text-align:center}.controls-card h2,.worlds-card h2{justify-content:flex-start}.controls-card p{margin:3px 0 8px}.controls-card small{color:#8fb8d0}.controls-card .kc.wide{min-width:45px}
 .worlds-card .lg li{padding:7px;margin:0;border-bottom:1px solid #ffffff0d}.worlds-card .lg span{font-size:7px}.worlds-card .lg b{color:#ffdc73}
-@media(prefers-reduced-motion:reduce){.sd::after{animation:none}}
 /* The native application starts fullscreen; gameplay fills its viewport. */
 body.playing main#app{width:100vw;height:100vh;overflow:hidden;animation:none;clip-path:none}
 body.playing .pstage{width:100vw;height:100vh;filter:none}

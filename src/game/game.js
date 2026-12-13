@@ -293,10 +293,9 @@ const resetScore=()=>{sc={s:0,h:0};tg={};decisions=[]};
 function hud(txt,p){const h=$('#hud');if(txt==null){h.hidden=true;side();return}h.hidden=false;h.innerHTML=`<canvas id="hc" width="12" height="18"></canvas><div><div>${S.nome}: ${txt}</div><div class="bar"><i style="width:${p}%"></i></div></div><div class="logo-s">SENAC<br>SKILLS</div>`;$('#hc').getContext('2d').drawImage(chFrame(CH[S.ch],'f',0,0),0,0);side()}
 
 const SAVE_K='senacSkillsSave',SET_K='senacSkillsSettings';
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let SET={reduced:motionPreference.matches,contrast:false,calm:false,peace:false,volume:65};(function(){try{const r=localStorage.getItem(SET_K);if(r)SET=Object.assign(SET,JSON.parse(r),{reduced:motionPreference.matches})}catch(e){}})();
+let SET={reduced:false,contrast:false,calm:false,peace:false,volume:65};(function(){try{const r=localStorage.getItem(SET_K);if(r)SET=Object.assign(SET,JSON.parse(r),{reduced:false})}catch(e){}})();
 function syncMotion(){document.body.classList.toggle('reduced-vfx',SET.reduced);document.body.classList.toggle('high-contrast',SET.contrast)}
-motionPreference.addEventListener('change',e=>{SET.reduced=e.matches;syncMotion()});syncMotion();
+syncMotion();
 function saveSettings(){syncMotion();try{localStorage.setItem(SET_K,JSON.stringify({...SET,reduced:undefined}))}catch(e){}}
 function saveGame(){try{localStorage.setItem(SAVE_K,JSON.stringify({nome:S.nome,ch:S.ch,heroId:CH[S.ch].id,ph:Math.min(S.progress||0,P.length-1),progress:S.progress||0,stageResume:S.stageResume,sc,tg,decisions,campaign:globalThis.SENAC_CAMPAIGN_VERSION||'eight'}))}catch(e){}}
 function loadGame(){try{const r=localStorage.getItem(SAVE_K);if(!r)return null;const data=JSON.parse(r);data.ch=data.heroId?Math.max(0,CH.findIndex(c=>c.id===data.heroId)):({6:0,7:0,8:1}[data.ch]??0);return data}catch(e){return null}}

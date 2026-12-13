@@ -33,7 +33,7 @@
   if(w.i===1||w.i===4){X.save();X.globalAlpha=.06;for(let j=0;j<3;j++){const x=((j*83+t*.08-camera*.35)%250+250)%250-45;const mist=X.createRadialGradient(x,67,0,x,67,43);mist.addColorStop(0,'#b1d9e8');mist.addColorStop(1,'#b1d9e800');X.fillStyle=mist;X.fillRect(x-43,60,86,13)}X.restore()}
  }
  const objects=['oak','cactus','mesa','mountain','cloud','pine','workshop','temple','laboratory','portal','lantern','grass','rock','crystal'];
- const manifest={facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
+ const manifest={fuel:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',seal:'assets/modular/seal.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  const firstShops=[
@@ -509,10 +509,6 @@
    if(p.on)drawFrame('beacon',3,p.x,p.y,18);
    else drawPickup(w,p,t);
   }});
-  if(w.memoryState)w.memoryState.pads.forEach((pad,j)=>{
-   if(w.memoryState.hasApple(j))list.push({y:pad.y,draw:()=>drawPickup(w,pad,t)});
-  });
-  if(w.portal)list.push({y:91,draw:()=>{rune(t,w.portal.x,89,20,w.portal.open?1:.3);draw('portal',w.portal.x,94,15,23)}});
   list.push({y:w.visual?.y??w.py,draw:()=>actor(w,t)});list.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
   w.fx.forEach(f=>{
    if(f.c==='#ff4d6d'&&!SET.reduced){X.save();X.strokeStyle='#ff758b';X.globalAlpha=1-f.t/14;X.lineWidth=.8;X.beginPath();X.ellipse(f.x,f.y,3+f.t,2+f.t*.65,0,0,Math.PI*2);X.stroke();X.restore()}
@@ -567,11 +563,8 @@
   w.hint='';
   if(w.i===0)w.practice=1;
   up();w.draw=()=>{
-   gauge(294,75,26,n/k,'#ffb645');
-   X.fillStyle='#09223e';X.fillRect(280,80,28,15);
-   X.strokeStyle=n===k?'#5fffd7':'#78caff';X.lineWidth=.8;X.strokeRect(280,80,28,15);
-   for(let i=0;i<4;i++){X.fillStyle=i<n?'#ffd572':'#365676';X.fillRect(283+i*6,83,4,6);}
-   gauge(294,92,23,delivery/30,'#5fffd7');
+   X.drawImage(ASSETS.fuel,274,75,40,20);
+   gauge(294,84,23,n===k?delivery/30:n/k,n===k?'#5fffd7':'#ffb645');
    if(w.i!==0||!w.play||w.practice===3)return;
    X.fillStyle='#ffe4a0';for(let x=30;x<63;x+=5)X.fillRect(x,95,3,1);
    X.fillStyle='#fff2bd';X.fillRect(53,82,2,13);X.fillRect(53,82,9,3);
@@ -615,16 +608,16 @@
   w.ob=w.ob.filter(o=>o.x<95||o.x>225);w.scenery=w.scenery.filter(o=>o.y<76||o.x<95||o.x>225);
   const updatePace=()=>{pace=w.calm||SET.calm?32:22;};
   const inputHint=()=>{
-   w.hint=pos>0&&sequence[pos]===sequence[pos-1]?'Saia da placa e volte a pisar nela.':'Pegue a maçã na próxima placa da sequência. Use a faixa de baixo para passar entre elas.';
+   w.hint=pos>0&&sequence[pos]===sequence[pos-1]?'Saia da caixa e volte a pisar nela.':'Toque na próxima caixa da sequência. Use a faixa de baixo para passar entre elas.';
   };
   const play=(wait=0)=>{
    locked=true;w.lit=-1;elapsed=0;updatePace();delay=wait;
-   w.hint=wait?'Coruja: vamos rever a ordem.' : 'Observe a ordem das placas.';
+   w.hint=wait?'Coruja: vamos rever a ordem.' : 'Observe a ordem das caixas.';
   };
   const advance=()=>{
    if(!locked) return;
    if(delay>0){delay--;return}
-   if(elapsed===0)w.hint='Observe a ordem das placas.';
+   if(elapsed===0)w.hint='Observe a ordem das caixas.';
    const frame=elapsed++ - 15;
    if(frame<0)return;
    const index=pos+Math.floor(frame/pace);
@@ -647,15 +640,26 @@
   };
   const currentPad=()=>pads.findIndex(p=>Math.abs(w.px-p.x)<8&&Math.abs(w.py-84)<4);
   w.memoryState={sequence,pads,advance,
-   hasApple:j=>!sequence.slice(0,pos).includes(j)||(standing!==j&&sequence.slice(pos).includes(j)),slow:()=>{w.calm=true;play();},setTempo:()=>{if(locked)play();},get locked(){return locked},get position(){return pos},
+   slow:()=>{w.calm=true;play();},setTempo:()=>{if(locked)play();},get locked(){return locked},get position(){return pos},
    snapshot:()=>({sequence,pos,locked,calm:w.calm}),restore:s=>{
     if(s?.sequence?.length===4&&k===8){w.px=w.spawnX;w.py=w.spawnY;play();return;}
    if(!s||s.sequence?.length!==k||!s.sequence.every(j=>Number.isInteger(j)&&j>=0&&j<pads.length))return;
     sequence.splice(0,k,...s.sequence);pos=clamp(s.pos||0,0,k);w.calm=!!s.calm;standing=currentPad();
-    w.objective=`Maçãs: ${pos}/${k}`;
+    w.objective=`Sequência: ${pos}/${k}`;
     if(s.locked)play();else{locked=false;inputHint();}
    }};
-  w.draw=t=>pads.forEach((p,j)=>{const lit=w.lit===j;shadow(p.x,85,21,.65);rune(t,p.x,85,23,lit?1:.4);X.save();X.fillStyle=lit?'#fff9dd':'#132336';X.fillRect(p.x-7,80,14,8);X.strokeStyle=p.color;X.lineWidth=SET.contrast?1.1:.5;X.strokeRect(p.x-7,80,14,8);X.fillStyle=lit?'#172235':p.color;X.font=`bold ${SET.contrast?4.8:4}px monospace`;X.textAlign='center';X.fillText(`${j+1} ${p.symbol}`,p.x,85.6);X.restore()});
+  w.draw=t=>pads.forEach((p,j)=>{
+   const lit=w.lit===j, lift=lit&&!SET.reduced?2:0;
+   shadow(p.x,86,21,.65);
+   if(lit)rune(t,p.x,85,28,1);
+   X.save();
+   if(lit){X.shadowColor=p.color;X.shadowBlur=16;}
+   X.drawImage(ASSETS.crates,j%2*256,Math.floor(j/2)*256,256,256,p.x-11,67-lift,22,22);
+   X.shadowBlur=0;
+   X.fillStyle=lit?'#fff':p.color;
+   X.font=SET.contrast?'bold 4.8px monospace':'bold 4px monospace';
+   X.textAlign='center';X.fillText((j+1)+' '+p.symbol,p.x,84-lift);X.restore();
+  });
   w.tick=()=>{
    const index=currentPad();
    if(index===standing)return;
@@ -663,19 +667,19 @@
    if(index<0||locked)return;
    if(index!==sequence[pos]){
     play(24);
-    w.hint='Coruja: vamos rever as placas que faltam.';
+    w.hint='Coruja: vamos rever as caixas que faltam.';
     saveStage(w);
    }else{
     w.fx.push({x:pads[index].x,y:76,t:0,c:'#ffe09a'});w.interactTicks=9;
-    citySound('collect');w.objective='Maçãs: '+(++pos)+'/'+k;
+    citySound('collect');w.objective='Sequência: '+(++pos)+'/'+k;
     if(pos===k){locked=true;done()}else{if(pos===3)play(22);else inputHint();saveStage(w);}
    }
-  };w.objective='Maçãs: 0/'+k;play();
+  };w.objective='Sequência: 0/'+k;play();
  };
  const challenges=[
   '', 'Salte as quatro barreiras com J ou Pular. Avance para a direita.',
   'Carregue três zonas em ordem. Acompanhe os círculos móveis.',
-  'Passe pelos portões de cima e de baixo. Pare no vermelho e alcance o portal.'
+  'Passe pelos portões de cima e de baixo. Pare no vermelho e cruze a linha de chegada.'
  ];
  function streetChallenge(w,done){
   const jump=w.i===1, capture=w.i===2;
@@ -687,8 +691,8 @@
   const greenTime=()=>SET.calm?76:52-Math.min(count,2)*6;
   w.px=w.spawnX=32;
   w.ob=[];
-  if(!capture)w.en=[];
-  if(!jump&&!capture)w.portal={x:310,open:true};
+  w.en=[];
+
   let count=0,charge=0,clock=0,stopX=null,stopY=0,notice=0,light=0;
   const colors=['#58ffbf','#ffdc65','#ff6579'];
   const signals=['AVANCE','FREIE','PARE'];
@@ -704,7 +708,7 @@
     w.hint=charge?'Acompanhe o círculo até completar a carga.':direction+' Zona '+(count+1)+' na faixa de '+(lanes[count]<85?'cima':'baixo')+'.';
    }else{
     w.objective=signals[light]+' · '+clamp(Math.floor((w.px-32)/278*100),0,100)+'%';
-    w.hint=notice?'Voltou ao último portão. Espere o verde.':light===2?'Fique parado até o sinal abrir.':light===1?'Solte as setas agora!':count===2?'Siga para o portal à direita.':count?'Passe pela abertura de baixo.':'Passe pela abertura de cima.';
+    w.hint=notice?'Voltou ao último portão. Espere o verde.':light===2?'Fique parado até o sinal abrir.':light===1?'Solte as setas agora!':count===2?'Cruze a chegada à direita.':count?'Passe pela abertura de baixo.':'Passe pela abertura de cima.';
    }
   }
   w.challenge={
@@ -765,30 +769,27 @@
       rune(SET.reduced?0:motion,x,y,24,.55);
       gauge(x,y-9,20,charge/45,colors[0]);
      }
-     X.beginPath();X.ellipse(x,y,11,6,0,0,Math.PI*2);
-     X.fillStyle='#091931db';X.fill();X.lineWidth=1;X.strokeStyle=color;X.stroke();
+     X.drawImage(ASSETS.seal,x-12,y-6,24,12);
      X.beginPath();X.ellipse(x,y,10,5.6,0,-Math.PI/2,-Math.PI/2+Math.PI*2*(active?charge/45:j<count?1:0));
      X.strokeStyle=colors[0];X.lineWidth=1.7;X.stroke();
-     X.font='bold 6px monospace';X.textAlign='center';X.fillStyle=color;X.fillText(String(j+1),x,y+2);
+     X.font='bold 6px monospace';X.textAlign='center';X.lineWidth=1.6;X.strokeStyle='#091931';X.strokeText(String(j+1),x,y+2);X.fillStyle=active?'#fff':color;X.fillText(String(j+1),x,y+2);
     }else{
-     X.fillStyle='#102641';X.fillRect(x-2,73,4,26);
-     X.fillStyle=color;X.fillRect(x-1.5,73,3,26);
-     for(let y=74;y<98;y+=5){X.fillStyle='#fff';X.fillRect(x-1.5,y,3,2);}
-          if(jump&&j>=count){
+     if(jump&&j>=count){
       const h=heights[j];
-      for(let y=76;y<99;y+=10){
-       X.fillStyle='#0b2139';X.fillRect(x-2,y-h,4,h+1);
-       X.fillStyle=color;X.fillRect(x-1,y-h,2,h);
-      }
-      X.fillStyle='#fff3bf';X.fillRect(x-1.5,75-h,3,22);
-      for(let y=75-h;y<96-h;y+=4){X.fillStyle='#ec6238';X.fillRect(x-1.5,y,3,2);}
+      shadow(x,96,18,.55);
+      X.drawImage(ASSETS.hurdle,x-9,86-h,18,10+h);
       if(active)for(let d=6;d<=14;d+=4){
        X.strokeStyle='#ffd25c';X.lineWidth=.9;X.beginPath();X.moveTo(x-d,93);X.lineTo(x-d+2,95);X.lineTo(x-d,97);X.stroke();
       }
-     }else if(!jump&&j<2){
-      X.fillStyle='#072c43';X.fillRect(x-4,lanes[j]-6,8,12);
-      X.fillStyle=colors[0];X.fillRect(x-4,lanes[j]-6,8,1);X.fillRect(x-4,lanes[j]+5,8,1);
-      X.font='bold 5px monospace';X.fillText('»',x-1.5,lanes[j]+1.5);
+     }else if(!jump){
+      for(let row=0;row<12;row++){
+       const y=74+row*2;
+       if(j<2&&Math.abs(y+1-lanes[j])<=6)continue;
+       for(let col=0;col<2;col++){
+        X.fillStyle=(row+col)%2?'#17243a':'#fff5dc';
+        X.fillRect(x-2+col*2,y,2,2);
+       }
+      }
      }
     }
    });
@@ -801,13 +802,14 @@
    }
    if(!jump){
     const g=greenTime(),mid=widthOf(X)/2;
-    X.save();X.fillStyle='#091b33';X.fillRect(mid-15,28,30,10);
-    colors.forEach((color,i)=>{
-     X.fillStyle=i===light?color:'#38475d';X.beginPath();X.arc(mid+(i-1)*9,33,3.2,0,Math.PI*2);X.fill();
-    });
+    X.save();X.drawImage(ASSETS.signal,mid-17.5,23,35,15);
+    const cx=mid+(light-1)*9,cy=30.5;
+    const lens=X.createRadialGradient(cx-1,cy-1,0,cx,cy,3.4);
+    lens.addColorStop(0,'#fff');lens.addColorStop(.45,colors[light]);lens.addColorStop(1,colors[light]+'99');
+    X.fillStyle=lens;X.beginPath();X.arc(cx,cy,3.4,0,Math.PI*2);X.fill();
     gauge(mid,39,28,light===0?1-clock/g:light===1?1-(clock-g)/20:1-(clock-g-20)/32,colors[light]);
     X.restore();
-    sceneLabel(count===2?'PORTAL →':count?'↓ PASSAGEM BAIXA':'↑ PASSAGEM ALTA',mid,46);
+    sceneLabel(count===2?'CHEGADA →':count?'↓ PASSAGEM BAIXA':'↑ PASSAGEM ALTA',mid,46);
    }
    sceneLabel(jump?'↑ PULE':signals[light],(jump?marks[count]:w.px)-camera,50,jump?'#ffc259':colors[light]);
   };
@@ -861,15 +863,21 @@
    bind(SPR[key+'0'],im);bind(SPR[key+'1'],im);
   });
   Object.entries({tree:'oak',rock:'rock',rockP:'rock',rockT:'rock',crysB:'crystal',crysP:'violet-crystal',crate:'crate',barrel:'barrel',cactus:'cactus',statue:'statue',heart:'heart',gemB:'gem',key:'key',scroll:'scroll'}).forEach(([key,value])=>bind(SPR[key],SPRITES[value]));
-  const bossList=$('#ar .lg');if(bossList)bossList.innerHTML=P.map((p,i)=>{const cv=canvas(112,112),ctx=cv.getContext('2d'),im=BOSSES[p.boss],scale=112/Math.max(im.width,im.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(112-im.width*scale)/2,112-im.height*scale,im.width*scale,im.height*scale);return '<li><img src="'+cv.toDataURL()+'" alt=""><span>'+BOSS[p.boss].name+'<small>'+levels[i].skill+'</small></span></li>'}).join('');side();
+  const bossList=$('#ar .lg');if(bossList)bossList.innerHTML=P.map((p,i)=>{if(i===2||i===4)return '';const cv=canvas(112,112),ctx=cv.getContext('2d'),im=BOSSES[p.boss],scale=112/Math.max(im.width,im.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(112-im.width*scale)/2,112-im.height*scale,im.width*scale,im.height*scale);return '<li><img src="'+cv.toDataURL()+'" alt=""><span>'+BOSS[p.boss].name+'<small>'+levels[i].skill+'</small></span></li>'}).join('');side();
  }
  levels.forEach((l,i)=>{
   const phase=P[i], guard=BOSS[phase.boss];
   phase.n=l.name;phase.it=CITY_PICKUPS[i].key;
-  phase.obj=challenges[i]||(i===0?'Reúna '+phase.k+' galões e complete a entrega no tanque azul à direita.':'Repita duas sequências de placas, primeiro três e depois cinco.');
+  phase.obj=challenges[i]||(i===0?'Reúna '+phase.k+' galões e complete a entrega no tanque azul à direita.':'Repita duas sequências de caixas, primeiro três e depois cinco.');
   phase.i='{nome}, sua próxima missão é '+l.name+'.';
   WORLD_STYLE[i].tip=phase.obj;
   WORLD_STYLE[i].label='SENAC · '+l.skill.toUpperCase();
+  if(i===2||i===4){
+   phase.en=[];l.boss=null;
+   QS[i].boss=null;
+   QS[i].q=QS[i].q.replace(/^[^.?!]+[.]\s*/, '');
+   return;
+  }
   QS[i].q=QS[i].q.replace(guard.name,l.boss);
   guard.name=l.boss;guard.t=l.skill;
  });

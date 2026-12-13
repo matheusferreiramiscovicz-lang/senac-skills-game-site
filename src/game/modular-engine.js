@@ -74,7 +74,7 @@
  ['Primeiros Passos Profissionais','Jornada de Aprendizagem','Conhecimento em Prática','Conexões e Soluções','Habilidades em Ação'].forEach((name,i)=>levels[i].name=name);
  const chosenPhases=selected.map(index=>({...P[index]})),chosenQuestions=selected.map(index=>QS[index]),chosenStyles=selected.map(index=>({...WORLD_STYLE[index]}));
  P.splice(0,P.length,...chosenPhases);QS.splice(0,QS.length,...chosenQuestions);WORLD_STYLE.splice(0,WORLD_STYLE.length,...chosenStyles);
- P[0].k=4;P[1].t='c';P[1].k=6;P[2].k=5;P[3].t='t';P[4].k=4;
+ P[0].k=4;P[1].t='c';P[1].k=4;P[2].k=3;P[3].t='t';P[4].k=4;
  levels[3].path=2;levels.forEach((l,i)=>l.boss=['O Mestre da Oficina','O Mentor do Senac','O Guardião dos Livros','O Mestre Marceneiro','O Guardião do Mercado'][i]);
  globalThis.SENAC_CAMPAIGN_VERSION='five-exploration-v1';
  const baseLoad=loadGame;loadGame=function(){
@@ -539,6 +539,7 @@
   }
   X.restore();
   if(w.play){
+   w.challengeLabel?.(camera);
    const warning = w.en.find(o=>o.combat?.phase==='windup')?.combat.attack;
    if(warning && warning.x-camera>-5 && warning.x-camera<span+5){
     const cue=bossWarning(warning.pattern);
@@ -550,6 +551,7 @@
   updateStatus(w);
  };
  cCollect=function(w,k,it,done){
+  if(w.i===1||w.i===2)return streetChallenge(w,done);
   let n=0;
   w.px=32;w.spawnX=32;w.items=[];
   const distance=w.i===0?84:WIDTH-85;
@@ -559,7 +561,7 @@
    w.items.push({x,y,g:false,key:it});
   }
   const up=()=>w.objective=CITY_PICKUPS[w.i].plural+': '+n+'/'+k;
-  w.hint=w.i===2?'Coruja: procure os livros ao longo da rua.':'';
+  w.hint='';
   if(w.i===0)w.practice=1;
   up();w.draw=()=>{
    if(w.i!==0||!w.play||w.practice===3)return;
@@ -631,9 +633,108 @@
    }
   };w.objective='Maçãs: 0/'+k;play();
  };
- cGoal=function(w,done){w.px=32;w.spawnX=32;w.beacons=[{x:106,y:75,on:false},{x:227,y:91,on:false}];w.portal={x:WIDTH-17,open:false};w.objective='Celulares: 0/2';w.ob=w.ob.filter(o=>!w.beacons.some(p=>Math.abs(o.x-p.x)<16&&Math.abs(o.y-p.y)<13));w.movers=[];w.hint='Pegue os dois celulares para ativar os faróis.';w.draw=()=>{};
-  w.tick=()=>{w.beacons.forEach(p=>{if(!p.on&&Math.hypot(w.px-p.x,w.py-p.y)<10){p.on=true;citySound('collect');w.checkpoint={x:p.x,y:p.y};w.hp=Math.min(3,w.hp+1);w.fx.push({x:p.x,y:p.y-9,t:0,c:'#9debf2'});saveStage(w)}});const n=w.beacons.filter(p=>p.on).length;w.portal.open=n===2;w.objective='Celulares: '+n+'/2';w.hint=n===2?'Siga até o portal à direita.':!w.beacons[0].on?'Pegue o primeiro celular na faixa de cima.':'Pegue o segundo celular na faixa de baixo.';if(n===2&&w.px>w.portal.x-7)done()};
- };
+ const challenges=[
+  '', 'Salte as quatro barreiras com J ou Pular. Avance para a direita.',
+  'Ocupe os três círculos em ordem até cada um se encher.',
+  'Avance no verde, freie no amarelo e fique parado no vermelho até chegar ao portal.'
+ ];
+ function streetChallenge(w,done){
+  const jump=w.i===1, capture=w.i===2;
+  const marks=jump?[82,151,218,288]:capture?[77,171,265]:[110,206,310];
+  const lanes=[77,94,77];
+  w.px=w.spawnX=32;
+  w.ob=[];w.movers=[];
+  if(!capture)w.en=[];
+  if(!jump&&!capture)w.portal={x:310,open:true};
+  let count=0,charge=0,clock=0,stopX=null,stopY=0,notice=0,light=0;
+  const colors=['#58ffbf','#ffdc65','#ff6579'];
+  const signals=['AVANCE','FREIE','PARE'];
+  const safeX=()=>count?marks[count-1]+5:32;
+  function update(){
+   const target=marks[count];
+   const direction=w.px>target+10?'←':'→';
+   if(jump){
+    w.objective='Barreiras • '+count+'/4';
+    w.hint='Corra para a direita e pule antes da faixa laranja (J ou Pular).';
+   }else if(capture){
+    w.objective='Zonas • '+count+'/3 · '+Math.floor(charge*100/45)+'%';
+    w.hint=charge?'Fique no círculo até completar a carga.':direction+' Zona '+(count+1)+' na faixa de '+(lanes[count]<85?'cima':'baixo')+'.';
+   }else{
+    w.objective=signals[light]+' · '+clamp(Math.floor((w.px-32)/278*100),0,100)+'%';
+    w.hint=notice?'Você se moveu no vermelho. Volte a avançar no verde.':'Verde para andar · Amarelo para frear · Vermelho para parar';
+   }
+  }
+  w.challenge={
+   snapshot:()=>({count,charge}),
+   restore:data=>{
+    count=Number.isInteger(data?.count)?clamp(data.count,0,marks.length-1):0;
+    charge=clamp(Number(data?.charge)||0,0,44);
+    if(!data){w.px=32;w.py=88;w.checkpoint=null;}
+    update();
+   }
+  };
+  function pass(){
+   citySound('collect');charge=0;count++;
+   w.fx.push({x:w.px,y:w.py-5,t:0,c:colors[0]});
+   if(count===marks.length){done();return;}
+   w.checkpoint={x:safeX(),y:w.py};
+   saveStage(w);
+  }
+  w.tick=()=>{
+   const target=marks[count];
+   if(jump){
+    if(w.px>=target){
+     if(w.z>=2)pass();
+     else {w.px=target-1;w.vx=0;w.dash=0;}
+    }
+   }else if(capture){
+    if(!w.z&&Math.hypot((w.px-target)/10,(w.py-lanes[count])/6)<=1){
+     if(++charge>=45)pass();
+    }else charge=Math.max(0,charge-2);
+   }else{
+    const green=SET.calm?72:45;
+    clock=(clock+1)%(green+52);
+    light=clock<green?0:clock<green+20?1:2;
+    if(notice)notice--;
+    if(light===2){
+     if(stopX===null){stopX=w.px;stopY=w.py;}
+     if(Math.hypot(w.px-stopX,w.py-stopY)>1){
+      w.px=stopX=safeX();stopY=w.py;w.vx=w.vy=0;w.dash=0;notice=32;
+     }
+    }else{
+     stopX=null;
+     if(w.px>=target)pass();
+    }
+   }
+   if(w.play)update();
+  };
+  w.draw=()=>{
+   X.save();
+   marks.forEach((x,j)=>{
+    const active=j===count, color=j<count?colors[0]:active?'#ffb344':'#a3bdd2';
+    if(capture){
+     const y=lanes[j];
+     X.beginPath();X.ellipse(x,y,11,6,0,0,Math.PI*2);
+     X.fillStyle='#091931db';X.fill();X.lineWidth=1;X.strokeStyle=color;X.stroke();
+     X.beginPath();X.ellipse(x,y,10,5.6,0,-Math.PI/2,-Math.PI/2+Math.PI*2*(active?charge/45:j<count?1:0));
+     X.strokeStyle=colors[0];X.lineWidth=1.7;X.stroke();
+     X.font='bold 6px monospace';X.textAlign='center';X.fillStyle=color;X.fillText(String(j+1),x,y+2);
+    }else{
+     X.fillStyle='#102641';X.fillRect(x-2,73,4,26);
+     X.fillStyle=color;X.fillRect(x-1.5,73,3,26);
+     for(let y=74;y<98;y+=5){X.fillStyle='#fff';X.fillRect(x-1.5,y,3,2);}
+     if(jump&&active){X.fillStyle='#ffb344';X.fillRect(x-16,96,11,1.5);}
+    }
+   });
+   X.restore();
+  };
+  w.challengeLabel=camera=>{
+   if(capture)return;
+   sceneLabel(jump?'↑ PULE':signals[light],(jump?marks[count]:w.px)-camera,50,jump?'#ffc259':colors[light]);
+  };
+  update();
+ }
+ cGoal=streetChallenge;
  const previousStage=stage;stage=function(cv,...args){const w=previousStage(cv,...args);w.modular=true;w.bounds={maxX:WIDTH-7};w.biome=levels[w.i].biome;w.camera=0;w.scenery=decorations(w.i);
   w.movers=[0,2,3].includes(w.i)?[{home:183,x:183,y:92}]:[];
   w.brain=t=>{
@@ -686,7 +787,7 @@
  levels.forEach((l,i)=>{
   const phase=P[i], guard=BOSS[phase.boss];
   phase.n=l.name;phase.it=CITY_PICKUPS[i].key;
-  phase.obj=phase.t==='c'?'Explore a rua e reúna '+phase.k+' '+(i===0?'galões vermelhos de gasolina':CITY_PICKUPS[i].plural.toLowerCase())+'.':phase.t==='m'?'Observe as placas e recolha as maçãs na ordem indicada.':'Recolha os dois celulares para ativar os faróis e siga até o portal.';
+  phase.obj=challenges[i]||(i===0?'Reúna '+phase.k+' galões vermelhos de gasolina.':'Observe as placas e recolha as maçãs na ordem indicada.');
   phase.i='{nome}, sua próxima missão é '+l.name+'.';
   WORLD_STYLE[i].tip=phase.obj;
   WORLD_STYLE[i].label='SENAC · '+l.skill.toUpperCase();

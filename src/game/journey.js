@@ -28,7 +28,7 @@ addEventListener('keydown', unlockCitySound);
 function saveStage(w) {
   if (S.mode !== 'Jornada' || w.i !== (S.progress || 0)) return;
   S.stageResume = {i:w.i, x:w.px, y:w.py, hp:w.hp, checkpoint:w.checkpoint,
-    items:w.items?.map(p=>p.g), beacons:w.beacons?.map(p=>p.on),
+    items:w.items?.map(p=>p.g), challenge:w.challenge?.snapshot(),
     memory:w.memoryState?.snapshot(), tutorial:w.tutorialWarning, practice:w.practice};
   saveGame();
 }
@@ -43,9 +43,8 @@ function restoreStage(w, done) {
   w.px=clamp(s.x,7,w.bounds.maxX);w.py=clamp(s.y,GROUND_TOP,GROUND_BOTTOM);
   if(blk(w,w.px,w.py)){w.px=w.spawnX;w.py=w.spawnY??88;}
   w.restoreItems?.(s.items);
+  w.challenge?.restore(s.challenge);
   w.memoryState?.restore(s.memory);
-  w.beacons?.forEach((p,j)=>p.on=!!s.beacons?.[j]);
-  if(w.beacons){const n=w.beacons.filter(p=>p.on).length;w.portal.open=n===2;w.objective=`Celulares: ${n}/2`;}
   w.tutorialWarning=!!s.tutorial;
   if(w.practice&&s.practice)w.practice=s.practice;
   if (w.items?.every(p=>p.g) || w.memoryState && w.memoryState.position===w.memoryState.sequence.length) done();

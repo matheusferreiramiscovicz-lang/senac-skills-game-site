@@ -54,6 +54,7 @@ function finishExploration(w) {
   const firstVisit = w.i === (S.progress || 0);
   if(firstVisit){
     S.progress=w.i+1;
+    if(sessionStorage.getItem("senacTeam"))syncRanking().catch(()=>{});
     S.stageResume=null;
     saveGame();
   }
@@ -94,8 +95,9 @@ function mapScreen(i) {
         </span>
       </button></li>`).join('')}</ol></div>
     <div class="street-detail"><div aria-live="polite"><h2></h2><p></p></div><button class="btn" id="go"></button></div>
-    <footer><label>Personagem <select id="city-hero">${CH.map((hero,j)=>`<option value="${j}" ${S.ch===j?'selected':''}>${esc(hero.n)}</option>`).join('')}</select></label><p>Setas / WASD para mover · J para pular · Espaço para esquivar</p></footer>
+    <footer><label>Personagem <select id="city-hero">${CH.map((hero,j)=>`<option value="${j}" ${S.ch===j?'selected':''}>${esc(hero.n)}</option>`).join('')}</select></label><button id="ranking" class="btn sm">Ranking da turma</button></footer>
   </section>`;
+  $("#ranking").onclick=openRanking;
   const stops = [...app.querySelectorAll('[data-phase]')];
   function selectStop(j) {
     i = j;
@@ -190,3 +192,60 @@ function practiceHeader(title, detail, progress) {
 }
 
 function train(){startKnowledgeQuiz();}
+
+async function syncRanking(){
+  const player=JSON.parse(sessionStorage.getItem('senacTeam'));
+  const result=await fetch('https://wsveteadszbcttmsaqgn.supabase.co/rest/v1/rpc/ranking_senac',{
+    method:'POST',headers:{apikey:'sb_publishable_FtvHDsGU_TlzQaXJsdUqhg_TZ7npZZ9','Content-Type':'application/json'},
+    body:JSON.stringify({...player,progresso:S.progress||0})
+  });
+  if(!result.ok)throw Error('Ranking indisponível');
+  return result.json();
+}
+
+function openRanking(){
+  const box=document.createElement('dialog');
+  box.style.cssText='margin:auto;padding:24px;width:min(420px,94vw);max-height:85vh;overflow:auto;border:2px solid #ffab38;border-radius:18px;background:#08294c;color:white;font:18px/1.5 sans-serif';
+  document.body.append(box);
+  box.innerHTML='<h2>Ranking da turma</h2><p>100 pontos por fase concluída</p><section></section><button class="btn sm">Fechar</button>';
+  box.querySelector('button').onclick=()=>box.close();
+  box.onclose=()=>box.remove();
+  const area=box.querySelector('section');
+  box.showModal();
+  async function render(){
+    const player=JSON.parse(sessionStorage.getItem('senacTeam'));
+    if(!player){
+      area.innerHTML='<form><label>Código da turma <input required pattern="[a-zA-Z0-9]{4,12}" maxlength="12" placeholder="Ex. SALA01"></label><br><label>Apelido <input required maxlength="24" pattern=".*\\S.*"></label><p>Use um apelido sem dados pessoais. Quem entrar com o mesmo código verá seu apelido e progresso. A participação vale nesta aba.</p><button class="btn">Participar</button></form>';
+      const form=area.querySelector('form');
+      form.onsubmit=e=>{
+        e.preventDefault();
+        sessionStorage.setItem('senacTeam',JSON.stringify({codigo:form.elements[0].value.toUpperCase(),nome:form.elements[1].value.trim(),chave:crypto.randomUUID()}));
+        render();
+      };
+      return;
+    }
+    area.textContent=player.codigo+' · '+player.nome;
+    const list=document.createElement('div');
+    list.textContent='Atualizando…';
+    area.append(list);
+    for(const title of ['Atualizar','Sair da turma']){
+      const button=document.createElement('button');
+      button.className='btn sm';button.textContent=title;
+      button.onclick=()=>{
+        if(title==='Sair da turma')sessionStorage.removeItem('senacTeam');
+        render();
+      };
+      area.append(button);
+    }
+    try{
+      const rows=await syncRanking();
+      list.replaceChildren();
+      for(const row of rows){
+        const line=document.createElement('p');
+        line.textContent=row.posicao+'º · '+row.participante+' — '+row.total+' pts';
+        list.append(line);
+      }
+    }catch{list.textContent='Sem conexão com o placar. Tente atualizar mais tarde.';}
+  }
+  render();
+}

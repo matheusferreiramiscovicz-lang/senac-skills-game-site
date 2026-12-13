@@ -300,7 +300,7 @@ motionPreference.addEventListener('change',e=>{SET.reduced=e.matches;syncMotion(
 function saveSettings(){syncMotion();try{localStorage.setItem(SET_K,JSON.stringify(SET))}catch(e){}}
 function saveGame(){try{localStorage.setItem(SAVE_K,JSON.stringify({nome:S.nome,ch:S.ch,heroId:CH[S.ch].id,ph:Math.min(S.progress||0,P.length-1),progress:S.progress||0,stageResume:S.stageResume,sc,tg,decisions,campaign:globalThis.SENAC_CAMPAIGN_VERSION||'eight'}))}catch(e){}}
 function loadGame(){try{const r=localStorage.getItem(SAVE_K);if(!r)return null;const data=JSON.parse(r);data.ch=data.heroId?Math.max(0,CH.findIndex(c=>c.id===data.heroId)):({6:0,7:0,8:1}[data.ch]??0);return data}catch(e){return null}}
-function clearSave(){S.stageResume=null;try{localStorage.removeItem(SAVE_K)}catch(e){}}
+function clearSave(){sessionStorage.removeItem("senacTeam");S.stageResume=null;try{localStorage.removeItem(SAVE_K)}catch(e){}}
 function confirmSaveChange(label, onConfirm){
   if(!loadGame()){onConfirm();return;}
   const dialog=document.createElement('dialog');

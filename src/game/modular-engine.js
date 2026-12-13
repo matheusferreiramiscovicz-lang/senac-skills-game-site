@@ -33,7 +33,7 @@
   if(w.i===1||w.i===4){X.save();X.globalAlpha=.06;for(let j=0;j<3;j++){const x=((j*83+t*.08-camera*.35)%250+250)%250-45;const mist=X.createRadialGradient(x,67,0,x,67,43);mist.addColorStop(0,'#b1d9e8');mist.addColorStop(1,'#b1d9e800');X.fillStyle=mist;X.fillRect(x-43,60,86,13)}X.restore()}
  }
  const objects=['oak','cactus','mesa','mountain','cloud','pine','workshop','temple','laboratory','portal','lantern','grass','rock','crystal'];
- const manifest={challengeUI:'assets/modular/challenge-ui.png',motionSheet:'assets/sprites/team-motion.png',lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',deliveryTank:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',seal:'assets/modular/seal.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
+ const manifest={challengeUI:'assets/modular/challenge-ui.png?v=urban',motionSheet:'assets/sprites/team-motion.png',lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',deliveryTank:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',seal:'assets/modular/seal.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  const firstShops=[
@@ -488,7 +488,7 @@
  const pumpTints=new WeakMap();
  function sceneLabel(text, x, y, color='#ffe3a3', offset=0) {
   X.save();if(offset)X.translate(offset,0);X.font=`bold ${SET.contrast?4.3:3.3}px monospace`;X.textAlign='center';
-  const width=X.measureText(text).width+11;
+  const width=X.measureText(text).width*1.32+6;
   x=clamp(x,width/2+2,widthOf(X)-2-width/2);
   const height=SET.contrast?10:8;
   X.drawImage(SPRITES.plaque,x-width/2,y-height/2-1.2,width,height);
@@ -882,9 +882,9 @@
     return out;
    });
   }
-  SPRITES.plaque=extract(ASSETS.challengeUI,{x:20,y:85,w:1215,h:392},480,144);
-  SPRITES.slot=extract(ASSETS.challengeUI,{x:16,y:580,w:605,h:600},128,128);
-  SPRITES.hiddenCrate=extract(ASSETS.challengeUI,{x:626,y:580,w:612,h:600},128,128);
+  SPRITES.plaque=extract(ASSETS.challengeUI,{x:5,y:110,w:1245,h:390},480,144);
+  SPRITES.slot=extract(ASSETS.challengeUI,{x:15,y:630,w:530,h:510},128,128);
+  SPRITES.hiddenCrate=extract(ASSETS.challengeUI,{x:570,y:630,w:680,h:520},128,128);
   ['tower','shop','planter','corner','flowers'].forEach((group,row)=>{
    for(let column=0;column<3;column++)SPRITES[group+column]=cell('neighborhood',row*3+column,3,5);
   });

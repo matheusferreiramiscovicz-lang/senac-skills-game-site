@@ -248,7 +248,7 @@ gear:ico(['....oooo....','.o..oGGo..o.','oGooGGGGooGo','.oGGGggGGGo.','..oGgoogG
 const AMB=[[14,'#ffb0d0',.3,.25,1],[12,'#a8d868',-.25,.4,2],[18,'#cdb8ff88',.1,-.15,1],[28,'#9fb8ff99',-.5,2.6,1],[22,'#fff0b0aa',1.8,.1,1],[16,'#ffffffaa',.6,-.3,1],[16,'#ffb050',.1,-.55,1],null];
 function amb(t,i){const [n0,c,vx,vy,z]=AMB[i],n=SET.reduced?Math.ceil(n0/2):n0;for(let j=0;j<n;j++)R(((j*53+t*vx)%160+160)%160,((j*31+t*vy+Math.sin(t/20+j)*3)%100+100)%100,z,z,c)}
 function vig(){[['44',0],['2c',3],['1a',6],['0c',9]].forEach(([a,k])=>{const c='#000000'+a;R(k,k,160-2*k,3,c);R(k,97-k,160-2*k,3,c);R(k,k+3,3,94-2*k,c);R(157-k,k+3,3,94-2*k,c)})}
-function banner(i){const d=document.createElement('div');d.className='bn';const b=BOSS[P[i].boss];d.innerHTML=`<small>FASE ${i+1} / ${P.length} &bull; ${b?b.name:''}</small><b>${P[i].n}</b>`;$('.stage').appendChild(d)}
+function banner(i){const d=document.createElement('div');d.className='bn';const title=['Coleta e entrega','Salto de barreiras','Captura de zonas','Sinal verde','Memória em duas rodadas'][i];d.innerHTML=`<small>FASE ${i+1} / ${P.length} &bull; ${title}</small><b>${P[i].n}</b>`;$('.stage').appendChild(d)}
 const FARCFG=[{c:'#2f8f46',y:50,a:3,f:.1},{c:'#0f3a20',y:48,a:4,f:.08},{c:'#3a1a5a',y:36,a:2,f:.15},{c:'#152a55',y:44,a:2,f:.1},{c:'#c89a52',y:48,a:3,f:.09},{c:'#0c3a5a',y:46,a:2,f:.12},{c:'#2a3a6a',y:38,a:5,f:.07},{c:'#201040',y:33,a:3,f:.1}];
 function drawFar(i,t){if(SET.reduced)return;const cfg=FARCFG[i];X.save();X.globalAlpha=.4;hills(cfg.y,cfg.a,cfg.f,t*.025,cfg.c,mix(cfg.c,255,.18));X.restore();
 if(i==3){X.save();X.globalAlpha=.6;for(let k=0;k<7;k++){const wx=((k*23+t*.3)%176)-8,wy=cfg.y-8-((k*7)%12),bh=8+(k%4)*4;R(wx,wy,4,bh,'#0a1430');if((t>>3)%6==k)R(wx+1,wy+2,2,1,'#ffd23f')}X.restore()}

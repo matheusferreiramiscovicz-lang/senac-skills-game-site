@@ -74,7 +74,7 @@
  ['Primeiros Passos Profissionais','Jornada de Aprendizagem','Conhecimento em Prática','Conexões e Soluções','Habilidades em Ação'].forEach((name,i)=>levels[i].name=name);
  const chosenPhases=selected.map(index=>({...P[index]})),chosenQuestions=selected.map(index=>QS[index]),chosenStyles=selected.map(index=>({...WORLD_STYLE[index]}));
  P.splice(0,P.length,...chosenPhases);QS.splice(0,QS.length,...chosenQuestions);WORLD_STYLE.splice(0,WORLD_STYLE.length,...chosenStyles);
- P[0].k=4;P[1].t='c';P[1].k=4;P[2].k=3;P[3].t='t';P[4].k=4;
+ P[0].k=4;P[1].t='c';P[1].k=4;P[2].k=3;P[3].t='t';P[4].k=8;
  levels[3].path=2;levels.forEach((l,i)=>l.boss=['O Mestre da Oficina','O Mentor do Senac','O Guardião dos Livros','O Mestre Marceneiro','O Guardião do Mercado'][i]);
  globalThis.SENAC_CAMPAIGN_VERSION='five-exploration-v1';
  const baseLoad=loadGame;loadGame=function(){
@@ -121,10 +121,6 @@
   heroOutlines.set(im,mask);return mask;
  }
  function drawFrame(key,frame,x,y,size){const im=animated[key]?.[frame];if(im)X.drawImage(im,snap(x-size/2),snap(y-size),size,size)}
- function dynamicObjects(w,t){const entries=[];
-  for(const p of w.movers||[])entries.push({y:p.y,draw:()=>{shadow(p.x,p.y,12,.4);drawFrame('gear',Math.floor(t/3)%4,p.x,p.y,14)}});
-  return entries;
- }
  function fx(index,x,y,w,h,alpha=1,ctx=X){const image=FX[index];if(!image)return;ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(image,x-w/2,y-h/2,w,h);ctx.restore()}
  function shadow(x,y,w=11,alpha=.35,ctx=X){fx(12,x,y,w,3,alpha,ctx)}
  function rune(t,x,y,w=20,alpha=.7){fx(4+(SET.reduced?0:Math.floor(t/4)%4),x,y,w,w*.42,alpha)}
@@ -351,7 +347,7 @@
   const view=w.viewWidth||VIEW, limit=Math.max(0,WIDTH-view);
   const subject=[107,88,88,105,174][w.i];
   const hero=w.visual?.x??w.px;
-  const follow=hero-view*.44+clamp((w.visual?.vx??w.vx)*7,-6,6);
+  const follow=hero-view*.44+clamp((w.visual?.vx??w.vx)*2,-2,2);
   const opening=subject-view*.55;
   const weight=!instant&&w.introTicks>0?clamp(w.introTicks/28,0,1):0;
   const target=clamp(lerp(follow,opening,weight),0,limit);
@@ -391,7 +387,7 @@
   const dash=mode==='dash';
   const weight=w.visual?.gaitWeight??w.gaitWeight??Number(moving);
   const landing=w.landTicks/6;
-  const action=SET.reduced?(moving?'walk':'idle'):dash?'dash':w.interactTicks?'interact':mode==='jump'?'jump':landing>.4?'land':mode;
+  const action=SET.reduced?(moving?'walk':'idle'):dash?'dash':w.interactTicks&&!moving?'interact':mode==='jump'?'jump':landing>.4&&!moving?'land':mode;
   const frame=dash?3:mode==='jump'?(w.vz>0?2:1):moving?1+Math.floor(phase%4):0;
   if(!outlineOnly&&!SET.reduced&&dash){
    X.save();X.lineWidth=.35;X.strokeStyle='#a1e8ff';
@@ -413,7 +409,9 @@
   const stepLength=w.visual?.stepLength??w.stepLength??WALK_STEP;
   const im=heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
    (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced);
-  X.translate(x,y-z+(im.groundOffset||0));
+  const bounce=SET.reduced?0:weight*.58*Math.sin(phase*Math.PI/2)**2;
+  X.translate(x,y-z-bounce+(im.groundOffset||0));
+  if(!SET.reduced&&moving)X.rotate(.024*Math.cos(phase*Math.PI/2)*weight);
   if(side&&w.dir<0)X.scale(-1,1);
   const width=HERO_WIDTH,height=HERO_HEIGHT;
   if(outlineOnly){heroOutlines.delete(im);X.globalAlpha=.96;X.drawImage(heroOutline(im),-width/2-.5,-height-.5,width+1,height+1);}
@@ -493,13 +491,13 @@
   X.fillStyle=SET.contrast?'#000':'#0a1529ee';X.fillRect(x-width/2-1.5,y-(SET.contrast?4.5:3.7),width+3,SET.contrast?6.1:5.1);
   X.fillStyle=SET.contrast?'#fff6a9':color;X.fillText(text,x,y);X.restore();
  }
- drawScene=function(w,t){const span=widthOf(X);if(!ready){X.clearRect(0,0,span,100);return}renderTime=t;w.viewWidth=span;const camera=onPixel(cameraFor(w)),i=w.i;
+ drawScene=function(w,t){const span=widthOf(X);if(!ready){X.clearRect(0,0,span,100);return}renderTime=t;w.viewWidth=span;const camera=cameraFor(w),i=w.i;
   X.save();scenery(i,camera,t);
   groundEffects(w,camera,span);
   X.save();X.translate(-camera,0);w.draw&&w.draw(t);
   if(w.play)w.en.forEach(o=>paintBossZone(X,o));
   const list=(w.scenery||decorations(i)).map(o=>({y:o.y,draw:()=>{if(o.x<camera-50||o.x>camera+span+50)return;draw(o.key,o.x,o.y,o.w,o.h)}}));
-  list.push(...dynamicObjects(w,t));
+
   const propKeys={tree:'oak',rock:'rock',rockT:'rock',rockP:'rock',crysB:'crystal',crysP:'violet-crystal',cactus:'cactus',crate:'crate',barrel:'barrel',statue:'statue'};
   w.ob.forEach(o=>list.push({y:o.y,draw:()=>{shadow(o.x,o.y,9,.35);const key=propKeys[o.n]||'rock',size=key==='oak'?[18,29]:key==='cactus'?[11,24]:key==='statue'?[10,17]:key==='crystal'||key==='violet-crystal'?[10,15]:[10,10];edged(SPRITES[key],o.x-size[0]/2,o.y-size[1],...size,SET.contrast?.85:.4,SET.contrast?'#fff3be':'#152131')}}));
   w.en.forEach(o=>list.push({y:o.y,draw:()=>boss(o,t,w.visual?.enemyAlpha??1,i)}));
@@ -554,16 +552,26 @@
   if(w.i===1||w.i===2)return streetChallenge(w,done);
   let n=0;
   w.px=32;w.spawnX=32;w.items=[];
-  const distance=w.i===0?84:WIDTH-85;
+  const distance=196;
   for(let j=0;j<k;j++){
    const x=42+j*distance/Math.max(1,k-1),y=j%2?77:91;
    w.ob=w.ob.filter(o=>Math.abs(o.x-x)>12||Math.abs(o.y-y)>12);
    w.items.push({x,y,g:false,key:it});
   }
-  const up=()=>w.objective=CITY_PICKUPS[w.i].plural+': '+n+'/'+k;
+  const up=()=>{
+   w.objective=n===k?'Entrega • '+Math.floor(delivery*100/30)+'%':'Combustível • '+n+'/'+k;
+   const next=w.items.find(p=>!p.g);
+   w.hint=next?(next.x<w.px?'← ':'→ ')+'Galão na faixa de '+(next.y<85?'cima':'baixo')+'.':'Estacione no tanque azul à direita até completar a entrega.';
+  };
+  let delivery=0;
   w.hint='';
   if(w.i===0)w.practice=1;
   up();w.draw=()=>{
+   gauge(294,75,26,n/k,'#ffb645');
+   X.fillStyle='#09223e';X.fillRect(280,80,28,15);
+   X.strokeStyle=n===k?'#5fffd7':'#78caff';X.lineWidth=.8;X.strokeRect(280,80,28,15);
+   for(let i=0;i<4;i++){X.fillStyle=i<n?'#ffd572':'#365676';X.fillRect(283+i*6,83,4,6);}
+   gauge(294,92,23,delivery/30,'#5fffd7');
    if(w.i!==0||!w.play||w.practice===3)return;
    X.fillStyle='#ffe4a0';for(let x=30;x<63;x+=5)X.fillRect(x,95,3,1);
    X.fillStyle='#fff2bd';X.fillRect(53,82,2,13);X.fillRect(53,82,9,3);
@@ -574,10 +582,26 @@
     o.g=true;n++;citySound('collect');w.fx.push({x:o.x,y:o.y-5,t:0,c:'#ffe09a'});w.happy=30;w.interactTicks=9;up();
     w.checkpoint={x:w.px,y:w.py};
     w.hint=P[w.i].obj;
-    if(n===k)done();else saveStage(w);
+    saveStage(w);
    }
-  })};
+  });
+  if(n===k){
+   const inside=Math.abs(w.px-294)<=14&&Math.abs(w.py-87)<=8&&!w.z;
+   delivery=clamp(delivery+(inside?1:-1),0,30);
+   if(delivery===30){citySound('collect');done();return;}
+  }
+  up();
+  };
+  w.challengeLabel=camera=>{
+   if(294-camera<widthOf(X)+8)sceneLabel(n===k?'ENTREGAR':'TANQUE',294-camera,63,'#91eaff');
+  };
  };
+ function gauge(x,y,width,fraction,color){
+  X.save();X.fillStyle='#081933';X.fillRect(x-width/2-1,y-1,width+2,4);
+  X.fillStyle='#36516c';X.fillRect(x-width/2,y,width,2);
+  X.fillStyle=color;X.fillRect(x-width/2,y,width*clamp(fraction,0,1),2);
+  X.restore();
+ }
  cMem=function(w,k,done){
   const pads=[{x:112,color:'#ff9dc5',symbol:'●'},{x:144,color:'#ffe699',symbol:'▲'},{x:176,color:'#8cdffa',symbol:'■'},{x:208,color:'#a2e79d',symbol:'◆'}];
   pads.forEach(p=>p.y=81);
@@ -604,14 +628,29 @@
    const frame=elapsed++ - 15;
    if(frame<0)return;
    const index=pos+Math.floor(frame/pace);
-   if(index>=k){w.lit=-1;locked=false;inputHint();return}
+   if(index>=(pos<3?3:k)){w.lit=-1;locked=false;inputHint();return}
    w.lit=frame%pace<Math.ceil(pace*.65)?sequence[index]:-1;
+  };
+  w.challengeLabel=camera=>{
+   const first=pos<3, start=first?0:3, total=first?3:5, mid=widthOf(X)/2;
+   sceneLabel((first?'RODADA 1/2':'RODADA 2/2')+(locked?' · OBSERVE':' · REPITA'),mid,37);
+   X.save();X.textAlign='center';X.font='bold 4px monospace';
+   for(let i=0;i<total;i++){
+    const x=mid+(i-(total-1)/2)*10, pad=pads[sequence[start+i]];
+    const lit=locked&&w.lit>=0&&i===pos-start+Math.floor((elapsed-16)/pace);
+    const revealed=i+start<pos||lit;
+    X.fillStyle=revealed?pad.color:'#112744';X.fillRect(x-4,40,8,7);
+    X.fillStyle=revealed?'#102136':'#accce9';X.fillText(revealed?pad.symbol:'·',x,45);
+   }
+   X.restore();
+   if(w.lit>=0)sceneLabel(String(w.lit+1)+' '+pads[w.lit].symbol,pads[w.lit].x-camera,60,pads[w.lit].color);
   };
   const currentPad=()=>pads.findIndex(p=>Math.abs(w.px-p.x)<8&&Math.abs(w.py-84)<4);
   w.memoryState={sequence,pads,advance,
    hasApple:j=>!sequence.slice(0,pos).includes(j)||(standing!==j&&sequence.slice(pos).includes(j)),slow:()=>{w.calm=true;play();},setTempo:()=>{if(locked)play();},get locked(){return locked},get position(){return pos},
    snapshot:()=>({sequence,pos,locked,calm:w.calm}),restore:s=>{
-    if(!s||s.sequence?.length!==k||!s.sequence.every(j=>Number.isInteger(j)&&j>=0&&j<pads.length))return;
+    if(s?.sequence?.length===4&&k===8){w.px=w.spawnX;w.py=w.spawnY;play();return;}
+   if(!s||s.sequence?.length!==k||!s.sequence.every(j=>Number.isInteger(j)&&j>=0&&j<pads.length))return;
     sequence.splice(0,k,...s.sequence);pos=clamp(s.pos||0,0,k);w.calm=!!s.calm;standing=currentPad();
     w.objective=`Maçãs: ${pos}/${k}`;
     if(s.locked)play();else{locked=false;inputHint();}
@@ -629,21 +668,25 @@
    }else{
     w.fx.push({x:pads[index].x,y:76,t:0,c:'#ffe09a'});w.interactTicks=9;
     citySound('collect');w.objective='Maçãs: '+(++pos)+'/'+k;
-    if(pos===k){locked=true;done()}else{inputHint();saveStage(w);}
+    if(pos===k){locked=true;done()}else{if(pos===3)play(22);else inputHint();saveStage(w);}
    }
   };w.objective='Maçãs: 0/'+k;play();
  };
  const challenges=[
   '', 'Salte as quatro barreiras com J ou Pular. Avance para a direita.',
-  'Ocupe os três círculos em ordem até cada um se encher.',
-  'Avance no verde, freie no amarelo e fique parado no vermelho até chegar ao portal.'
+  'Carregue três zonas em ordem. Acompanhe os círculos móveis.',
+  'Passe pelos portões de cima e de baixo. Pare no vermelho e alcance o portal.'
  ];
  function streetChallenge(w,done){
   const jump=w.i===1, capture=w.i===2;
   const marks=jump?[82,151,218,288]:capture?[77,171,265]:[110,206,310];
-  const lanes=[77,94,77];
+  const lanes=[79,92,79];
+  const heights=[2,4,5,6];
+  let motion=0;
+  const center=j=>marks[j]+(capture&&j===count&&!SET.reduced?Math.sin(motion*.045)*j*(SET.calm?4:8):0);
+  const greenTime=()=>SET.calm?76:52-Math.min(count,2)*6;
   w.px=w.spawnX=32;
-  w.ob=[];w.movers=[];
+  w.ob=[];
   if(!capture)w.en=[];
   if(!jump&&!capture)w.portal={x:310,open:true};
   let count=0,charge=0,clock=0,stopX=null,stopY=0,notice=0,light=0;
@@ -651,17 +694,17 @@
   const signals=['AVANCE','FREIE','PARE'];
   const safeX=()=>count?marks[count-1]+5:32;
   function update(){
-   const target=marks[count];
+   const target=center(count);
    const direction=w.px>target+10?'←':'→';
    if(jump){
     w.objective='Barreiras • '+count+'/4';
-    w.hint='Corra para a direita e pule antes da faixa laranja (J ou Pular).';
+    w.hint=count?'Segure J ou Pular na faixa dourada para superar a altura '+heights[count]+'.':'Avance e segure J ou Pular antes da barreira.';
    }else if(capture){
     w.objective='Zonas • '+count+'/3 · '+Math.floor(charge*100/45)+'%';
-    w.hint=charge?'Fique no círculo até completar a carga.':direction+' Zona '+(count+1)+' na faixa de '+(lanes[count]<85?'cima':'baixo')+'.';
+    w.hint=charge?'Acompanhe o círculo até completar a carga.':direction+' Zona '+(count+1)+' na faixa de '+(lanes[count]<85?'cima':'baixo')+'.';
    }else{
     w.objective=signals[light]+' · '+clamp(Math.floor((w.px-32)/278*100),0,100)+'%';
-    w.hint=notice?'Você se moveu no vermelho. Volte a avançar no verde.':'Verde para andar · Amarelo para frear · Vermelho para parar';
+    w.hint=notice?'Voltou ao último portão. Espere o verde.':light===2?'Fique parado até o sinal abrir.':light===1?'Solte as setas agora!':count===2?'Siga para o portal à direita.':count?'Passe pela abertura de baixo.':'Passe pela abertura de cima.';
    }
   }
   w.challenge={
@@ -681,10 +724,11 @@
    saveStage(w);
   }
   w.tick=()=>{
-   const target=marks[count];
+   motion++;
+   const target=center(count);
    if(jump){
     if(w.px>=target){
-     if(w.z>=2)pass();
+     if(w.z>=heights[count])pass();
      else {w.px=target-1;w.vx=0;w.dash=0;}
     }
    }else if(capture){
@@ -692,7 +736,7 @@
      if(++charge>=45)pass();
     }else charge=Math.max(0,charge-2);
    }else{
-    const green=SET.calm?72:45;
+    const green=greenTime();
     clock=(clock+1)%(green+52);
     light=clock<green?0:clock<green+20?1:2;
     if(notice)notice--;
@@ -703,7 +747,10 @@
      }
     }else{
      stopX=null;
-     if(w.px>=target)pass();
+     if(w.px>=target){
+      if(count===2||Math.abs(w.py-lanes[count])<=6){clock=0;light=0;pass();}
+      else {w.px=target-1;w.vx=0;w.dash=0;}
+     }
     }
    }
    if(w.play)update();
@@ -713,7 +760,11 @@
    marks.forEach((x,j)=>{
     const active=j===count, color=j<count?colors[0]:active?'#ffb344':'#a3bdd2';
     if(capture){
-     const y=lanes[j];
+     const y=lanes[j];x=center(j);
+     if(active){
+      rune(SET.reduced?0:motion,x,y,24,.55);
+      gauge(x,y-9,20,charge/45,colors[0]);
+     }
      X.beginPath();X.ellipse(x,y,11,6,0,0,Math.PI*2);
      X.fillStyle='#091931db';X.fill();X.lineWidth=1;X.strokeStyle=color;X.stroke();
      X.beginPath();X.ellipse(x,y,10,5.6,0,-Math.PI/2,-Math.PI/2+Math.PI*2*(active?charge/45:j<count?1:0));
@@ -723,22 +774,50 @@
      X.fillStyle='#102641';X.fillRect(x-2,73,4,26);
      X.fillStyle=color;X.fillRect(x-1.5,73,3,26);
      for(let y=74;y<98;y+=5){X.fillStyle='#fff';X.fillRect(x-1.5,y,3,2);}
-     if(jump&&active){X.fillStyle='#ffb344';X.fillRect(x-16,96,11,1.5);}
+          if(jump&&j>=count){
+      const h=heights[j];
+      for(let y=76;y<99;y+=10){
+       X.fillStyle='#0b2139';X.fillRect(x-2,y-h,4,h+1);
+       X.fillStyle=color;X.fillRect(x-1,y-h,2,h);
+      }
+      X.fillStyle='#fff3bf';X.fillRect(x-1.5,75-h,3,22);
+      for(let y=75-h;y<96-h;y+=4){X.fillStyle='#ec6238';X.fillRect(x-1.5,y,3,2);}
+      if(active)for(let d=6;d<=14;d+=4){
+       X.strokeStyle='#ffd25c';X.lineWidth=.9;X.beginPath();X.moveTo(x-d,93);X.lineTo(x-d+2,95);X.lineTo(x-d,97);X.stroke();
+      }
+     }else if(!jump&&j<2){
+      X.fillStyle='#072c43';X.fillRect(x-4,lanes[j]-6,8,12);
+      X.fillStyle=colors[0];X.fillRect(x-4,lanes[j]-6,8,1);X.fillRect(x-4,lanes[j]+5,8,1);
+      X.font='bold 5px monospace';X.fillText('»',x-1.5,lanes[j]+1.5);
+     }
     }
    });
    X.restore();
   };
   w.challengeLabel=camera=>{
-   if(capture)return;
+   if(capture){
+    sceneLabel('ZONA '+(count+1),center(count)-camera,52,'#8efde2');
+    return;
+   }
+   if(!jump){
+    const g=greenTime(),mid=widthOf(X)/2;
+    X.save();X.fillStyle='#091b33';X.fillRect(mid-15,28,30,10);
+    colors.forEach((color,i)=>{
+     X.fillStyle=i===light?color:'#38475d';X.beginPath();X.arc(mid+(i-1)*9,33,3.2,0,Math.PI*2);X.fill();
+    });
+    gauge(mid,39,28,light===0?1-clock/g:light===1?1-(clock-g)/20:1-(clock-g-20)/32,colors[light]);
+    X.restore();
+    sceneLabel(count===2?'PORTAL →':count?'↓ PASSAGEM BAIXA':'↑ PASSAGEM ALTA',mid,46);
+   }
    sceneLabel(jump?'↑ PULE':signals[light],(jump?marks[count]:w.px)-camera,50,jump?'#ffc259':colors[light]);
   };
   update();
  }
  cGoal=streetChallenge;
  const previousStage=stage;stage=function(cv,...args){const w=previousStage(cv,...args);w.modular=true;w.bounds={maxX:WIDTH-7};w.biome=levels[w.i].biome;w.camera=0;w.scenery=decorations(w.i);
-  w.movers=[0,2,3].includes(w.i)?[{home:183,x:183,y:92}]:[];
+
   w.brain=t=>{
-   for(const p of w.movers){p.x=p.home+Math.sin(t/24)*25;p.y=85+Math.sin(t/38)*8;if(!SET.peace&&!SET.calm&&w.play&&!w.dash&&w.z<3&&Math.hypot(w.px-p.x,w.py-p.y)<5)hurt(w,p)}
+
    if(w.i!==0||w.px>63)w.en.forEach(o=>{if(o.combat)bossTick(w,o)});w.memoryState?.advance()};return w;
  };
  function bind(source,im){globalThis.SENAC_BIND_SPRITE(source,im,{x:0,y:0,w:im.width,h:im.height})}
@@ -787,7 +866,7 @@
  levels.forEach((l,i)=>{
   const phase=P[i], guard=BOSS[phase.boss];
   phase.n=l.name;phase.it=CITY_PICKUPS[i].key;
-  phase.obj=challenges[i]||(i===0?'Reúna '+phase.k+' galões vermelhos de gasolina.':'Observe as placas e recolha as maçãs na ordem indicada.');
+  phase.obj=challenges[i]||(i===0?'Reúna '+phase.k+' galões e complete a entrega no tanque azul à direita.':'Repita duas sequências de placas, primeiro três e depois cinco.');
   phase.i='{nome}, sua próxima missão é '+l.name+'.';
   WORLD_STYLE[i].tip=phase.obj;
   WORLD_STYLE[i].label='SENAC · '+l.skill.toUpperCase();

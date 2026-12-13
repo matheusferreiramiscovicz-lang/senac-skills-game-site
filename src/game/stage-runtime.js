@@ -31,15 +31,16 @@ function approach(value, target, amount) {
 }
 
 const HERO_WIDTH=18.65, HERO_HEIGHT=23.3;
-const WALK_STEP=3.8, RUN_STEP=5.6;
+const WALK_STEP=5.7, RUN_STEP=7.4;
 
 function advanceGait(w,dx,dy,running){
   const distance=Math.hypot(dx,dy);
   if(!distance)return;
   w.stepLength=approach(w.stepLength??WALK_STEP,running?RUN_STEP:WALK_STEP,.25);
   w.stride+=2*distance/w.stepLength;
-  w.gaitX=dx/distance;
-  w.gaitY=dy/distance;
+  const blend=running?.55:.42;
+  w.gaitX=lerp(w.gaitX??dx/distance,dx/distance,blend);
+  w.gaitY=lerp(w.gaitY??dy/distance,dy/distance,blend);
 }
 
 function moveHero(w) {
@@ -58,7 +59,7 @@ function moveHero(w) {
   if (K.jump && !w.jumpHeld) w.jumpBuffer = 6;
   if (!K.jump && w.jumpHeld && w.vz > .65) w.vz = .65;
   if (w.jumpBuffer > 0 && !w.z && !w.dash) {
-    w.vz = K.jump ? 2.1 : 1.25;
+    w.vz = K.jump ? 2.25 : 1.55;
     w.jumpBuffer = 0;
   }
   if (w.jumpBuffer > 0) w.jumpBuffer--;
@@ -71,9 +72,9 @@ function moveHero(w) {
   if (w.interactTicks > 0) w.interactTicks--;
   if (airborne && !w.z) w.landTicks = 6;
 
-  const speed = run ? 1.05 : .71;
-  w.vx = approach(w.vx, ux * speed, dx * w.vx < 0 ? .46 : dx ? .23 : .31);
-  w.vy = approach(w.vy, uy * speed, dy * w.vy < 0 ? .46 : dy ? .23 : .31);
+  const speed = run ? 1.23 : .84;
+  w.vx = approach(w.vx, ux * speed, dx * w.vx < 0 ? .66 : dx ? .32 : .29);
+  w.vy = approach(w.vy, uy * speed, dy * w.vy < 0 ? .66 : dy ? .32 : .29);
   const dash = w.dash > 0;
   const dashSpeed = lerp(.8, 1.72, Math.min(1, w.dash / 4));
   const mx = dash ? w.dashX * dashSpeed : w.vx, my = dash ? w.dashY * dashSpeed : w.vy;
@@ -83,8 +84,8 @@ function moveHero(w) {
   if (!blk(w, w.px, ny)) w.py = ny; else w.vy = 0;
   if (dash) w.dash--;
   const faceX = w.px-x0, faceY = w.py-y0;
-  if (faceX) w.dir = Math.sign(faceX);
-  if (faceX || faceY) w.vw = faceX ? 's' : faceY < 0 ? 'b' : 'f';
+  if (dx && !dash) w.dir = Math.sign(dx); else if(faceX && dash) w.dir=Math.sign(faceX);
+  if(dx || dy) w.vw = dx ? 's' : dy < 0 ? 'b' : 'f';
 
   const traveled = Math.hypot(w.px - x0, w.py - y0);
   w.mv = traveled > .05;
@@ -118,7 +119,10 @@ function playStage(cv, w) {
   const step = () => {
     before = snapshot();
     if (w.paused) return;
-    if (w.introTicks > 0) { w.introTicks--; return; }
+    if (w.introTicks > 0) {
+      if(K.l||K.r||K.u||K.d||K.jump||K.dash)w.introTicks=0;
+      else { w.introTicks--; return; }
+    }
     if (w.play) moveHero(w);
     else if (w.auto) {
       w.vw='s';
@@ -145,7 +149,7 @@ function playStage(cv, w) {
   const frame = now => {
     if (!cv.isConnected) { surface.dispose(); return; }
     surface.refresh();
-    const dt = previous === undefined ? 0 : Math.min(STEP_MS * 2, now - previous);
+    const dt = previous === undefined ? 0 : Math.min(STEP_MS * 5, now - previous);
     previous = now;
     pending += dt;
     while (pending >= STEP_MS) { step(); pending -= STEP_MS; }
@@ -159,7 +163,7 @@ function playStage(cv, w) {
     if(interpolate)for(const key of ['x','y','z','stride','gaitWeight','stepLength','vx','vy'])w.visual[key]=lerp(prior[key],current[key],alpha);
     X = surface.ctx;
     w.viewWidth=surface.width;
-    drawScene(w, Math.floor(steps / 2)+(w.introTicks>0?(84-w.introTicks)/2:0));
+    drawScene(w, (steps+alpha)/2+(w.introTicks>0?(84-w.introTicks)/2:0));
     w.visual = null;
     raf = requestAnimationFrame(frame);
   };
@@ -197,6 +201,13 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => setArenaInput(keyboardSource(e)));
 
 function bindArenaButton(button, key) {
+  const directions=['l','r','u','d'];
+  if(directions.includes(key))button.addEventListener('pointermove',e=>{
+    if(!button.hasPointerCapture(e.pointerId)||!W?.play||W.paused)return;
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#dp button');
+    const next=target?.dataset.k;
+    setArenaInput('pointer:'+e.pointerId,directions.includes(next)?next:null);
+  });
   button.addEventListener('pointerdown', e => {
     if (e.button !== 0 || !W?.play || W.paused) return;
     e.preventDefault();

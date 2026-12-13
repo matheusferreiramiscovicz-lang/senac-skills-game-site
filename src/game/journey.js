@@ -47,7 +47,7 @@ function restoreStage(w, done) {
   w.memoryState?.restore(s.memory);
   w.tutorialWarning=!!s.tutorial;
   if(w.practice&&s.practice)w.practice=s.practice;
-  if (w.items?.every(p=>p.g) || w.memoryState && w.memoryState.position===w.memoryState.sequence.length) done();
+  if (w.memoryState && w.memoryState.position===w.memoryState.sequence.length) done();
 }
 
 function finishExploration(w) {

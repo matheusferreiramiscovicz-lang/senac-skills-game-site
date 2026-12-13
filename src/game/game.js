@@ -181,7 +181,6 @@ for(let k=0;k<3;k++){const fx=(k*55+t*.5)%190-15,fy=16+k*9+Math.sin(t/14+k)*4;X.
 const BG=[],bgOf=i=>BG[i]||(BG[i]=(()=>{const c=document.createElement('canvas');c.width=160;c.height=100;const o=X;X=c.getContext('2d');BGS[i]();vig();X=o;return c})());
 function shade(c){const g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h),a=d.data,o=a.slice(),B=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 1;const i=(y*w+x)*4;return !o[i+3]||(o[i]==20&&o[i+1]==18&&o[i+2]==43)};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(B(x,y))continue;const u=B(x,y-1)||B(x-1,y),n=B(x,y+1)||B(x+1,y);if(u&&!n)for(let k=0;k<3;k++)a[i+k]=Math.min(255,o[i+k]+34);else if(n&&!u)for(let k=0;k<3;k++)a[i+k]=Math.max(0,o[i+k]-38)}g.putImageData(d,0,0)}
 const CH=[
-{id:'jean',n:'Jean',r:'Técnico',h:'#241c16',s:'#e8b088',b:'#45597a',p:'#2a3450',st:1,o:3,ac:'#8fb0d8',g:1},
 {id:'adrian',n:'Adrian',r:'Analista de dados',h:'#1a1410',s:'#e4bb99',b:'#1c1c22',p:'#2a2a30',st:0,o:2,ac:'#ff5d3a',logo:1},
 {id:'marco-antonio',n:'Marco Antonio',r:'Gestor',h:'#201812',s:'#c2884f',b:'#16161c',p:'#263048',st:1,o:3,ac:'#2e86de',g:1,fg:1,lan:1},
 {id:'nina',n:'Nina',r:'Consultora de vendas',h:'#211b25',s:'#e7a983',b:'#cd3829',p:'#263453',st:5,o:2,ac:'#ef6a50',lan:1},
@@ -300,7 +299,7 @@ function syncMotion(){document.body.classList.toggle('reduced-vfx',SET.reduced);
 motionPreference.addEventListener('change',e=>{SET.reduced=e.matches;syncMotion()});syncMotion();
 function saveSettings(){syncMotion();try{localStorage.setItem(SET_K,JSON.stringify(SET))}catch(e){}}
 function saveGame(){try{localStorage.setItem(SAVE_K,JSON.stringify({nome:S.nome,ch:S.ch,heroId:CH[S.ch].id,ph:Math.min(S.progress||0,P.length-1),progress:S.progress||0,stageResume:S.stageResume,sc,tg,decisions,campaign:globalThis.SENAC_CAMPAIGN_VERSION||'eight'}))}catch(e){}}
-function loadGame(){try{const r=localStorage.getItem(SAVE_K);if(!r)return null;const data=JSON.parse(r);data.ch=data.heroId?Math.max(0,CH.findIndex(c=>c.id===data.heroId)):({6:0,7:1,8:2}[data.ch]??0);return data}catch(e){return null}}
+function loadGame(){try{const r=localStorage.getItem(SAVE_K);if(!r)return null;const data=JSON.parse(r);data.ch=data.heroId?Math.max(0,CH.findIndex(c=>c.id===data.heroId)):({6:0,7:0,8:1}[data.ch]??0);return data}catch(e){return null}}
 function clearSave(){S.stageResume=null;try{localStorage.removeItem(SAVE_K)}catch(e){}}
 function confirmSaveChange(label, onConfirm){
   if(!loadGame()){onConfirm();return;}

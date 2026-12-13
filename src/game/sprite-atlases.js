@@ -42,11 +42,11 @@
   const ctx=pixel.getContext('2d');
   ctx.filter='brightness(1.22) saturate(1.2) contrast(1.08)';ctx.drawImage(image,0,0);
   const width=pixel.width/heroColumns,height=pixel.height/ids.length;
-  ids.forEach((id,row)=>heroSheets.set(id,{image,pixel,width,height,y:row*height}));
+  ids.forEach((id,row)=>id && heroSheets.set(id,{image,pixel,width,height,y:row*height}));
   return true;
  }
  globalThis.SENAC_HERO_ART_READY=Promise.all([
-  loadHeroSheet('assets/sprites/heroes-atlas.png',['jean','adrian','marco-antonio']),
+  loadHeroSheet('assets/sprites/heroes-atlas.png',[null,'adrian','marco-antonio']),
   loadHeroSheet('assets/sprites/hero-nina.png',['nina']),
   loadHeroSheet('assets/sprites/hero-eliane.png',['eliane'])
  ]).then(results=>results.every(Boolean));

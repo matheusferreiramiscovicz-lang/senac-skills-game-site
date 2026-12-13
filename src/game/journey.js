@@ -156,8 +156,11 @@ function installStageUI(w) {
   controls.className = 'touch-strip';
   controls.append($('#dp'));
   controls.insertAdjacentHTML('beforeend', `<div class="touch-actions">
-    <button id="jump" class="arena-action">Pular</button><button id="evade" class="arena-action">Esquiva</button></div>`);
+    <button id="jump" class="arena-action">Pular</button><button id="evade" class="arena-action">Esquiva</button>
+    <button id="sprint" class="arena-action">Sprint</button><button id="crouch" class="arena-action">Agachar</button></div>`);
   app.append(controls);
+  bindArenaButton($('#sprint'), 'sprint');
+  bindArenaButton($('#crouch'), 'crouch');
   bindArenaButton($('#jump'), 'jump');
   bindArenaButton($('#evade'), 'dash');
   app.insertAdjacentHTML('beforeend', `<div class="city-objective"><div class="city-stage-sign"><b>${esc(P[w.i].n)}</b><ol aria-label="Parada ${w.i+1} de ${P.length}">${P.map((_,i)=>`<li ${i===w.i?'aria-current="step"':''} class="${i<(S.progress||0)?'visited':''}" aria-hidden="true">${i+1}</li>`).join('')}</ol></div><div class="city-stage-status" role="status"><strong></strong><span></span><small></small></div><p class="city-danger" role="status" hidden></p><button id="slow-sequence" class="btn alt sm" hidden>Rever mais devagar</button></div>

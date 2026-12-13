@@ -1,7 +1,7 @@
 /* Real PNG sprite atlas; the original art remains available while loading. */
 (()=>{
  const atlas=new Image(),regions=new WeakMap(),heroRegions=new WeakMap(),nativeDraw=CanvasRenderingContext2D.prototype.drawImage;
- const heroSheets=new Map(),heroColumns=6;
+ const heroSheets=new Map();
  let ready=false;
  const externalRegions=new WeakMap();
  globalThis.SENAC_BIND_SPRITE=(source,image,rect)=>externalRegions.set(source,{image,rect});
@@ -13,7 +13,7 @@
   const sheet=hero&&heroSheets.get(hero.id);
   if(sheet&&(args.length===2||args.length===4)){
    const art=globalThis.SENAC_PIXEL_HEROES?sheet.pixel:sheet.image,[x,y]=args;
-   return nativeDraw.call(this,art,hero.col*sheet.width,sheet.y,sheet.width,sheet.height,x,y,args.length===4?args[2]:source.width,args.length===4?args[3]:source.height);
+   return nativeDraw.call(this,art,sheet.centers[hero.col]-sheet.width/2,sheet.y,sheet.width,sheet.height,x,y,args.length===4?args[2]:source.width,args.length===4?args[3]:source.height);
   }
   const rect=regions.get(source);
   if(!ready||!rect||args.length!==2&&args.length!==4)return nativeDraw.call(this,source,...args);
@@ -41,14 +41,11 @@
   pixel.width=image.naturalWidth;pixel.height=image.naturalHeight;
   const ctx=pixel.getContext('2d');
   ctx.filter='brightness(1.22) saturate(1.2) contrast(1.08)';ctx.drawImage(image,0,0);
-  const width=pixel.width/heroColumns,height=pixel.height/ids.length;
-  ids.forEach((id,row)=>id && heroSheets.set(id,{image,pixel,width,height,y:row*height}));
+  const width=184,height=pixel.height/ids.length;
+  const centers=[167,406,644,884,1122,1367];
+  ids.forEach((id,row)=>id && heroSheets.set(id,{image,pixel,width,height,centers,y:row*height}));
   return true;
  }
- globalThis.SENAC_HERO_ART_READY=Promise.all([
-  loadHeroSheet('assets/sprites/heroes-atlas.png',[null,'adrian','marco-antonio']),
-  loadHeroSheet('assets/sprites/hero-nina.png',['nina']),
-  loadHeroSheet('assets/sprites/hero-eliane.png',['eliane'])
- ]).then(results=>results.every(Boolean));
+ globalThis.SENAC_HERO_ART_READY=loadHeroSheet('assets/sprites/team-blue.png',['adrian','marco-antonio','nina','eliane']);
  const sidePortrait=$('#sh');if(sidePortrait){sidePortrait.width=144;sidePortrait.height=216;const sideContext=sidePortrait.getContext('2d');sideContext.setTransform(12,0,0,12,0,0);sideContext.imageSmoothingEnabled=false}
 })();

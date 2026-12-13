@@ -33,7 +33,7 @@
   if(w.i===1||w.i===4){X.save();X.globalAlpha=.06;for(let j=0;j<3;j++){const x=((j*83+t*.08-camera*.35)%250+250)%250-45;const mist=X.createRadialGradient(x,67,0,x,67,43);mist.addColorStop(0,'#b1d9e8');mist.addColorStop(1,'#b1d9e800');X.fillStyle=mist;X.fillRect(x-43,60,86,13)}X.restore()}
  }
  const objects=['oak','cactus','mesa','mountain','cloud','pine','workshop','temple','laboratory','portal','lantern','grass','rock','crystal'];
- const manifest={fuel:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',seal:'assets/modular/seal.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
+ const manifest={lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',fuel:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',seal:'assets/modular/seal.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  const firstShops=[
@@ -347,12 +347,15 @@
   const view=w.viewWidth||VIEW, limit=Math.max(0,WIDTH-view);
   const subject=[107,88,88,105,174][w.i];
   const hero=w.visual?.x??w.px;
-  const follow=hero-view*.44+clamp((w.visual?.vx??w.vx)*2,-2,2);
+  const dt=w.visual?.dt??40;
+  const vx=w.visual?.vx??w.vx??0;
+  w.lookAhead=instant?0:lerp(w.lookAhead||0,clamp(vx*4,-6,6),1-Math.exp(-dt/145));
+  const follow=hero-view*.44+w.lookAhead;
   const opening=subject-view*.55;
   const weight=!instant&&w.introTicks>0?clamp(w.introTicks/28,0,1):0;
   const target=clamp(lerp(follow,opening,weight),0,limit);
   const old=clamp(w.camera??target,0,limit);
-  w.camera=instant||Math.abs(target-old)>view*.47?target:lerp(old,target,1-Math.exp(-(w.visual?.dt??40)/120));
+  w.camera=instant||Math.abs(target-old)>view*.47?target:lerp(old,target,1-Math.exp(-dt/98));
   return w.camera;
  }
  const baseMkObs=mkObs;mkObs=function(w,list,keep=[]){if(!w.modular)return baseMkObs(w,list,keep);w.scenery=decorations(w.i);w.ob=[];
@@ -382,12 +385,12 @@
  function actor(w,t,outlineOnly=false){
   const {x,y,z}=w.visual||{x:w.px,y:w.py,z:w.z};
   if(!outlineOnly)shadow(x,y,12-z*.45,.65-z*.055);
-  const mode=w.motion,moving=mode==='walk'||mode==='run',side=w.vw==='s';
+  const mode=w.motion,moving=mode==='walk'||mode==='run'||mode==='sprint'||(mode==='crouch'&&w.mv),side=w.vw==='s';
   const phase=w.visual?.stride??w.stride;
   const dash=mode==='dash';
   const weight=w.visual?.gaitWeight??w.gaitWeight??Number(moving);
-  const landing=w.landTicks/6;
-  const action=SET.reduced?(moving?'walk':'idle'):dash?'dash':w.interactTicks&&!moving?'interact':mode==='jump'?'jump':landing>.4&&!moving?'land':mode;
+  const landing=(w.visual?.land??w.landTicks??0)/6;
+  const action=SET.reduced?(moving?'walk':'idle'):dash?'dash':w.interactTicks&&!moving?'interact':mode==='jump'?'jump':mode==='sprint'?'run':mode==='crouch'?(moving?'walk':'idle'):mode;
   const frame=dash?3:mode==='jump'?(w.vz>0?2:1):moving?1+Math.floor(phase%4):0;
   if(!outlineOnly&&!SET.reduced&&dash){
    X.save();X.lineWidth=.35;X.strokeStyle='#a1e8ff';
@@ -408,10 +411,9 @@
   if(w.inv>0&&w.inv<=36&&!SET.reduced&&((t>>2)&1))X.globalAlpha=.45;
   const stepLength=w.visual?.stepLength??w.stepLength??WALK_STEP;
   const im=heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
-   (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced);
-  const bounce=SET.reduced?0:weight*.58*Math.sin(phase*Math.PI/2)**2;
-  X.translate(x,y-z-bounce+(im.groundOffset||0));
-  if(!SET.reduced&&moving)X.rotate(.024*Math.cos(phase*Math.PI/2)*weight);
+   (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced,
+   Math.max(w.visual?.crouch??w.crouch??0,SET.reduced?0:.32*Math.sin(Math.PI*landing)));
+  X.translate(x,y-z+(im.groundOffset||0));
   if(side&&w.dir<0)X.scale(-1,1);
   const width=HERO_WIDTH,height=HERO_HEIGHT;
   if(outlineOnly){heroOutlines.delete(im);X.globalAlpha=.96;X.drawImage(heroOutline(im),-width/2-.5,-height-.5,width+1,height+1);}
@@ -519,7 +521,7 @@
   const hero=w.visual||{x:w.px,y:w.py,z:w.z};
   let covered=(w.scenery||[]).some(o=>o.y>hero.y&&Math.abs(o.x-hero.x)<o.w*.42&&o.y-o.h<hero.y-hero.z-4);
   covered||=w.en.some(o=>o.y>hero.y&&o.y-hero.y<24&&Math.abs(o.x-hero.x)<11);
-  if(i>=0){for(const wx of [8,170,326]){const x=wx-camera*1.12;if(x<-25||x>span+24)continue;X.save();if(Math.abs(x-(hero.x-camera))<11){covered=true;X.globalAlpha=.52;}draw(wx===170?'ref-planter':'street-lamp'+[0,0,1,2,1][i],x,111,wx===170?24:11,wx===170?22:47);X.restore();}}
+  if(i>=0){for(const wx of (i===1?[]:[8,170,326])){const x=wx-camera*1.12;if(x<-25||x>span+24)continue;X.save();if(Math.abs(x-(hero.x-camera))<11){covered=true;X.globalAlpha=.52;}draw(wx===170?'ref-planter':'street-lamp'+[0,0,1,2,1][i],x,111,wx===170?24:11,wx===170?22:47);X.restore();}}
   else for(let j=0;j<3;j++){const wx=j*205-17,x=wx-camera*1.18;if(x< -55||x>215)continue;const biome=levels[i].biome,key=biome===3?'lantern':biome===4?'cactus':biome===7?'pine':'oak';X.save();if(Math.abs(x-(w.px-camera))<25)X.globalAlpha=.22;draw(key,x,112,key==='cactus'?20:biome===3?7:39,key==='cactus'?51:biome===3?35:65);X.restore();if(biome!==3)draw('grass',x+12,104,21,9)}
   if(covered&&w.play&&SET.contrast){X.save();X.translate(-camera,0);actor(w,t,true);X.restore();}
   ambientEffects(w,t,camera);finishingLights(w,camera,t);
@@ -540,7 +542,16 @@
     sceneLabel(cue.symbol+' '+cue.title,warning.x-camera,warning.y>83?warning.y-9:warning.y+11,'#ffdea6');
    }
   }
-  if(w.hp!=null&&!SET.peace){for(let k=0;k<3;k++){X.save();X.globalAlpha=k<w.hp?1:.29;edged(SPRITES.heart,span-19+k*5.5,4,4.5,4.5,.32,SET.contrast?'#fff3be':'#152131');X.restore()}}
+  if(w.hp!=null&&!SET.peace){
+   X.save();X.imageSmoothingEnabled=false;
+   for(let k=0;k<3;k++){
+    const icon=k<w.hp?ASSETS.lifeFull:ASSETS.lifeEmpty;
+    const x=onPixel(span-21+k*6.4);
+    if(SET.contrast)edged(icon,x,4,5.42,5,.28,'#fff3be');
+    else X.drawImage(icon,x,4,5.42,5);
+   }
+   X.restore();
+  }
   if(w.cf)for(let j=0;j<20;j++)fx(8+(j%4),(j*31+t*.3)%span,(j*17+t*.2)%100,3,3,.7);
   updateStatus(w);
  };
@@ -727,13 +738,26 @@
    w.checkpoint={x:safeX(),y:w.py};
    saveStage(w);
   }
+  // Test each crossing at physics frequency, before the gait consumes displacement.
+  const railX=()=>marks[count]+(w.py-86)/2.2;
+  let crossed=false;
+  if(!capture)w.limitX=x=>{
+   const target=jump?railX():marks[count];
+   if(x<target||crossed)return x;
+   if(jump?w.z>=heights[count]:count===2||Math.abs(w.py-lanes[count])<=6){
+    crossed=true;
+    return x;
+   }
+   w.dash=0;
+   return target-.01;
+  };
   w.tick=()=>{
    motion++;
-   const target=center(count);
+   const target=jump?railX():center(count);
    if(jump){
-    if(w.px>=target){
-     if(w.z>=heights[count])pass();
-     else {w.px=target-1;w.vx=0;w.dash=0;}
+    if(crossed||w.px>=target){
+     if(crossed||w.z>=heights[count])pass();
+     else {w.px=target-.01;w.vx=0;w.dash=0;}
     }
    }else if(capture){
     if(!w.z&&Math.hypot((w.px-target)/10,(w.py-lanes[count])/6)<=1){
@@ -752,11 +776,12 @@
     }else{
      stopX=null;
      if(w.px>=target){
-      if(count===2||Math.abs(w.py-lanes[count])<=6){clock=0;light=0;pass();}
+      if(crossed||count===2||Math.abs(w.py-lanes[count])<=6){clock=0;light=0;pass();}
       else {w.px=target-1;w.vx=0;w.dash=0;}
      }
     }
    }
+   crossed=false;
    if(w.play)update();
   };
   w.draw=()=>{
@@ -776,8 +801,16 @@
     }else{
      if(jump&&j>=count){
       const h=heights[j];
-      shadow(x,96,18,.55);
-      X.drawImage(ASSETS.hurdle,x-9,86-h,18,10+h);
+      // The rail spans the depth of the lane. Both posts stay vertical.
+      const rail=ASSETS.hurdle, top=75-h-7;
+      for(const sign of [-1,1]){
+       const foot=x+sign*5, y=86+sign*11;
+       shadow(foot,y,4,.6);
+       X.drawImage(rail,sign<0?14:257,39,29,113,foot-1.7,y-5-h,3.4,5+h);
+      }
+      X.save();X.translate(x-6,top-4.2);X.transform(1,2.2,0,1,0,0);
+      X.drawImage(rail,0,0,300,43,0,0,12,6);
+      X.restore();
       if(active)for(let d=6;d<=14;d+=4){
        X.strokeStyle='#ffd25c';X.lineWidth=.9;X.beginPath();X.moveTo(x-d,93);X.lineTo(x-d+2,95);X.lineTo(x-d,97);X.stroke();
       }

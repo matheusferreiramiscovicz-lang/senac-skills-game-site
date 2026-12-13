@@ -87,41 +87,49 @@ function walkingLegs(source){
 }
 
 function heroPose(index,direction,frame,action,phase=0,weight=1,stepLength=action==='run'?RUN_STEP:WALK_STEP,
-  dx=direction==='s'?1:0,dy=direction==='f'?1:direction==='b'?-1:0,lean=true){
+  dx=direction==='s'?1:0,dy=direction==='f'?1:direction==='b'?-1:0,lean=true,bend=0){
   const walking=action==='walk'||action==='run'||(action==='idle'&&weight>.01);
-  if(!walking)return alignedHeroPose(index,direction,action==='jump'||action==='dash'?1:0);
+  if(!walking&&!bend)return alignedHeroPose(index,direction,action==='jump'||action==='dash'?1:0);
   const key=index+'/'+direction;
   let pose=heroTransitions.get(key);
   if(!pose){pose=poseCanvas();heroTransitions.set(key,pose);}
   const g=pose.getContext('2d');
   g.clearRect(0,0,256,320);
   const cycle=((phase%4)+4)%4;
-  const side=direction==='s',source=alignedHeroPose(index,direction,side?1:0);
+  const side=direction==='s',source=alignedHeroPose(index,direction,side&&walking?1:0);
   const hip=211,sole=318,legs=walkingLegs(source);
   const run=clamp((stepLength-WALK_STEP)/(RUN_STEP-WALK_STEP),0,1);
   // Each half-cycle covers one step. Only the recovering shoe lifts.
   const feet=legs.map((leg,i)=>{
     const t=(cycle/2+1-i)%2,u=t-1;
-    const along=stepLength*(t>1?-.5+u*u*(3-2*u):.5-t);
-    const lift=t>1?Math.sin(Math.PI*u)**2*(.9+.5*run):0;
+    const along=weight*stepLength*(t>1?-.5+u*u*(3-2*u):.5-t);
+    const lift=t>1?weight*Math.sin(Math.PI*u)**2*(.9+.5*run):0;
     return {x:along*dx*256/HERO_WIDTH+(side?(i?-32:32):0),
       y:(along*dy-lift)*320/HERO_HEIGHT};
   });
   // Normalize to the lowest sole for the pose canvas and restore its
   // world position in the scene, including when walking in depth.
   const offset=Math.max(feet[0].y,feet[1].y);
-  pose.groundOffset=offset*HERO_HEIGHT/320*weight;
+  pose.groundOffset=offset*HERO_HEIGHT/320;
+  // Move the hips and flex each knee while the supporting sole stays planted.
+  const drop=34*bend+(lean?5*weight*Math.cos(cycle*Math.PI)**2:0);
   g.save();g.translate(0,-offset);
   legs.forEach(({image,length},i)=>{
-    g.save();g.translate(0,hip);
-    g.transform(1,0,feet[i].x/length,(sole-hip+feet[i].y)/length,0,0);
-    g.drawImage(image,0,-hip);g.restore();
+    const ankleX=feet[i].x, ankleY=sole+feet[i].y;
+    const kneeX=ankleX*.5+bend*(side?16:i?11:-11);
+    const kneeY=(hip+drop+ankleY)*.5, half=length/2;
+    g.save();g.translate(0,hip+drop);
+    g.transform(1,0,kneeX/half,(kneeY-hip-drop)/half,0,0);
+    g.drawImage(image,0,hip,256,half,0,0,256,half);g.restore();
+    g.save();g.translate(kneeX,kneeY);
+    g.transform(1,0,(ankleX-kneeX)/half,(ankleY-kneeY)/half,0,0);
+    g.drawImage(image,0,hip+half,256,half+2,0,0,256,half+2);g.restore();
   });
-  g.translate(0,hip);
-  if(lean)g.transform(1,0,-.075*run*dx,1-.025*run*Math.abs(dy),0,0);
+  g.translate(0,hip+drop);
+  if(lean)g.transform(1,0,-.075*run*dx-(side?.08*bend:0),1-.025*run*Math.abs(dy),0,0);
   g.drawImage(source,0,0,256,hip,0,-hip,256,hip);
   g.restore();
-  if(weight<1){
+  if(weight<1&&!bend){
     g.save();g.globalCompositeOperation='destination-in';g.globalAlpha=weight;g.fillRect(0,0,256,320);
     g.globalCompositeOperation='lighter';g.globalAlpha=1-weight;
     g.drawImage(alignedHeroPose(index,direction,0),0,0);g.restore();

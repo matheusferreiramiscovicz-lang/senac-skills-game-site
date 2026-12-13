@@ -487,7 +487,7 @@ body[data-intro="heroes"] .hero-scroll-controls .intro-button { width:48px; min-
 #hero-position { margin:0; min-width:180px; text-align:center; color:#ffe1ae; font:700 17px var(--font-interface); }
 body[data-intro="heroes"] .hero-select .hero-carousel {
   --hero-card-width:clamp(210px,25vw,300px);
-  --portrait-footer:76px;
+  --portrait-footer:52px;
   position:relative; display:flex; align-items:stretch; gap:22px;
   width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain;
   padding:20px max(16px,calc((100% - var(--hero-card-width))/2)) 28px;
@@ -503,7 +503,7 @@ body[data-intro="heroes"] .hero-select .hero-carousel .ch[aria-pressed] {
 }
 body[data-intro="heroes"] .hero-carousel .ch[aria-pressed] .hero-portrait { height:clamp(180px,29svh,290px); grid-template-rows:minmax(0,1fr); }
 body[data-intro="heroes"] .hero-carousel .ch[aria-pressed] .hero-portrait canvas { min-height:0; min-width:0; max-height:100%; }
-body[data-intro="heroes"] .hero-carousel .ch[aria-pressed] span { background:#0b1928; padding:12px 14px; height:var(--portrait-footer); }
+body[data-intro="heroes"] .hero-carousel .ch[aria-pressed] span { background:#0b1928; padding:6px 10px; display:grid; place-items:center; height:var(--portrait-footer); }
 body[data-intro="heroes"] .hero-carousel .ch b { font-size:clamp(21px,2.1vw,28px); }
 body[data-intro="heroes"] .hero-carousel .ch[aria-pressed=true] { border-color:#ffbd73; box-shadow:inset 0 0 0 2px #ffad57,0 7px #a7603a,0 0 25px #ffad5724; }
 #hero-scroll-help { margin:10px 0 18px; text-align:center; color:#c8dce8; font:500 15px/1.4 var(--font-interface); }

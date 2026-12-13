@@ -294,10 +294,10 @@ function hud(txt,p){const h=$('#hud');if(txt==null){h.hidden=true;side();return}
 
 const SAVE_K='senacSkillsSave',SET_K='senacSkillsSettings';
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let SET={reduced:motionPreference.matches,contrast:false,calm:false,peace:false,volume:65};(function(){try{const r=localStorage.getItem(SET_K);if(r)SET=Object.assign(SET,JSON.parse(r))}catch(e){}})();
+let SET={reduced:motionPreference.matches,contrast:false,calm:false,peace:false,volume:65};(function(){try{const r=localStorage.getItem(SET_K);if(r)SET=Object.assign(SET,JSON.parse(r),{reduced:motionPreference.matches})}catch(e){}})();
 function syncMotion(){document.body.classList.toggle('reduced-vfx',SET.reduced);document.body.classList.toggle('high-contrast',SET.contrast)}
 motionPreference.addEventListener('change',e=>{SET.reduced=e.matches;syncMotion()});syncMotion();
-function saveSettings(){syncMotion();try{localStorage.setItem(SET_K,JSON.stringify(SET))}catch(e){}}
+function saveSettings(){syncMotion();try{localStorage.setItem(SET_K,JSON.stringify({...SET,reduced:undefined}))}catch(e){}}
 function saveGame(){try{localStorage.setItem(SAVE_K,JSON.stringify({nome:S.nome,ch:S.ch,heroId:CH[S.ch].id,ph:Math.min(S.progress||0,P.length-1),progress:S.progress||0,stageResume:S.stageResume,sc,tg,decisions,campaign:globalThis.SENAC_CAMPAIGN_VERSION||'eight'}))}catch(e){}}
 function loadGame(){try{const r=localStorage.getItem(SAVE_K);if(!r)return null;const data=JSON.parse(r);data.ch=data.heroId?Math.max(0,CH.findIndex(c=>c.id===data.heroId)):({6:0,7:0,8:1}[data.ch]??0);return data}catch(e){return null}}
 function clearSave(){sessionStorage.removeItem("senacTeam");S.stageResume=null;try{localStorage.removeItem(SAVE_K)}catch(e){}}
@@ -343,9 +343,9 @@ if(sv){
 if(sv)$('#sCont').onclick=()=>{S.nome=sv.nome;S.ch=sv.ch||0;sc=sv.sc&&sv.sc.s!=null?sv.sc:{s:0,h:0};tg=sv.tg||{};decisions=sv.decisions||[];S.progress=sv.progress??sv.ph??0;S.stageResume=sv.stageResume;S.mode='Jornada';mapScreen(Math.min(S.progress,P.length-1))};
 $('#sSet').onclick=settingsScreen;$('#sExit').onclick=()=>window.close()}
 function settingsScreen(){introScreen('settings',splash);
-app.innerHTML=`<section class="intro-copy"><h1>Configurações</h1><p>Ajuste a leitura, o som e o ritmo da jornada.</p>${volumeControl('volume')}<button class="intro-button" id="rd">Efeitos visuais reduzidos</button><button class="intro-button" id="contrast">Alto contraste</button><button class="intro-button" id="calm">Ritmo tranquilo</button><button class="intro-button" id="peace">Rota sem combate</button><button class="intro-link" id="clr">Apagar progresso salvo</button><p id="clrMsg" role="status"></p></section>`;
+app.innerHTML=`<section class="intro-copy"><h1>Configurações</h1><p>Ajuste a leitura, o som e o ritmo da jornada.</p>${volumeControl('volume')}<button class="intro-button" id="contrast">Alto contraste</button><button class="intro-button" id="calm">Ritmo tranquilo</button><button class="intro-button" id="peace">Rota sem combate</button><button class="intro-link" id="clr">Apagar progresso salvo</button><p id="clrMsg" role="status"></p></section>`;
 bindVolume('volume');
-for(const [id,key] of [['rd','reduced'],['contrast','contrast'],['calm','calm'],['peace','peace']]){const button=$('#'+id);button.setAttribute('aria-pressed',SET[key]);button.onclick=()=>{SET[key]=!SET[key];saveSettings();button.setAttribute('aria-pressed',SET[key])}};
+for(const [id,key] of [['contrast','contrast'],['calm','calm'],['peace','peace']]){const button=$('#'+id);button.setAttribute('aria-pressed',SET[key]);button.onclick=()=>{SET[key]=!SET[key];saveSettings();button.setAttribute('aria-pressed',SET[key])}};
 $('#clr').onclick=()=>confirmSaveChange('Apagar progresso',()=>{clearSave();$('#clrMsg').textContent='Não há uma jornada salva.'})}
 function title(){introScreen('welcome',splash);S.ph=-1;S.mode='';
 app.innerHTML=`<section class="intro-copy"><h1>Como podemos chamar você?</h1><form id="welcome-form"><label for="nm">Seu nome</label><input id="nm" maxlength="14" autocomplete="off" aria-describedby="er"><p id="er" role="alert"></p><button class="intro-button primary" id="go">Escolher personagem</button></form></section>`;

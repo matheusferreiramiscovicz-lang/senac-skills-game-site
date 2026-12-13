@@ -136,32 +136,3 @@ function heroPose(index,direction,frame,action,phase=0,weight=1,stepLength=actio
   }
   return pose;
 }
-
-function guardianTool(ctx,key,x,y,width,height,dir,phase,progress){
-  if(!phase||phase==='patrol')return;
-  const swing=phase==='windup'?-1.3*progress:phase==='active'?.95+progress*.47:.62*(1-progress);
-  const raise=phase==='windup'?progress:phase==='recover'?(1-progress)*.24:.34;
-  ctx.save();
-  ctx.translate(x+dir*width*.28,y-height*(.42+raise*.22));
-  ctx.scale(dir,1);
-  ctx.rotate(swing);
-  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
-  const wood='#784934',steel='#b4cdd3',edge='#283b53',gold='#f4ce80';
-  if(key==='ia'||key==='nevoa'){
-    const open=phase==='windup'?1+Math.round(progress*4):phase==='active'?6:2;
-    r(-open-6,-8,7,9,edge);r(-open-5,-7,6,7,key==='ia'?'#a36142':'#528394');
-    r(open-1,-8,7,9,edge);r(open-1,-7,6,7,key==='ia'?'#deac65':'#7db7bb');
-    r(-open-4,-6,4,1,gold);r(open,-6,4,1,gold);
-    r(-.65,-7,1.3,8,'#f4e5bf');
-  }else{
-    r(-.85,-10,1.7,14,wood);r(-1,-11,2,3,edge);
-    if(key==='esfinge'){
-      r(-4.8,-12,9.6,3.6,edge);r(-4.5,-12,8.7,2.2,steel);r(-4.4,-12,.8,2.2,gold);
-    }else if(key==='fenix'){
-      r(-5.8,-11,11.6,2.2,edge);r(-5.1,-11,10.2,1.15,gold);r(-5.5,-9,1.3,3,steel);r(4.2,-9,1.3,3,steel);
-    }else{
-      r(-1.9,-13,3.8,4,steel);r(-.9,-13,1.8,2,edge);r(-1.45,-8,2.9,5,gold);
-    }
-  }
-  ctx.restore();
-}

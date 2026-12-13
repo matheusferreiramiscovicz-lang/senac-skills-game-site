@@ -157,7 +157,7 @@ body[data-intro="opening"]:not(.reduced-vfx) .opening-actions .primary {
   0%, 24%, 100% { filter: brightness(1); }
   11% { filter: brightness(1.15) drop-shadow(0 0 9px #ffa75965); }
 }
-/* SET.reduced starts from the system preference and honors the in-game switch. */
+/* SET.reduced starts from the system preference. */
 body.reduced-vfx .opening-title :is(.title-word, .title-letter) { animation: none; }
 
 .opening-actions {
